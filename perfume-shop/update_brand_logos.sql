@@ -1,0 +1,10 @@
+SET NAMES utf8mb4;
+UPDATE brands SET logo_url = '/images/brands/chanel.svg' WHERE slug = 'chanel';
+UPDATE brands SET logo_url = '/images/brands/dior.svg' WHERE slug = 'dior';
+UPDATE brands SET logo_url = '/images/brands/versace.svg' WHERE slug = 'versace';
+UPDATE brands SET logo_url = '/images/brands/gucci.svg' WHERE slug = 'gucci';
+UPDATE brands SET logo_url = '/images/brands/ysl.svg' WHERE slug = 'ysl';
+UPDATE brands SET logo_url = '/images/brands/tom-ford.svg' WHERE slug = 'tom-ford';
+UPDATE brands SET logo_url = '/images/brands/jo-malone.svg' WHERE slug = 'jo-malone-london';
+UPDATE brands SET logo_url = '/images/brands/giorgio-armani.svg' WHERE slug = 'giorgio-armani';
+UPDATE brands SET logo_url = '/images/brands/lancome.svg' WHERE slug = 'lancome';

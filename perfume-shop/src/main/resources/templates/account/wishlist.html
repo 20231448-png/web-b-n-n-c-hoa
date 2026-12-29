@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Yeu thich')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="main-content section">
+    <div class="container">
+        <h1 style="font-size:1.5rem;margin-bottom:2rem;">Sản phẩm yêu thích</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div th:if="${wishlistItems.isEmpty()}" class="empty-state">
+            <i class="fa fa-heart"></i>
+            <h3>Chưa có sản phẩm yêu thích</h3>
+            <p>Nhấn ❤️ trên sản phẩm để thêm vào danh sách yêu thích</p>
+            <a href="/products" class="btn btn-primary">Khám phá sản phẩm</a>
+        </div>
+        <div class="products-grid" th:unless="${wishlistItems.isEmpty()}">
+            <div th:each="item : ${wishlistItems}" class="product-card">
+                <div class="product-card-img">
+                    <a th:href="@{/products/{slug}(slug=${item.product.slug ?: 'unknown'})}">
+                        <img th:src="${item.product.primaryImageUrl}"
+                             th:alt="${item.product.name}"
+                             onerror="this.src='/images/placeholder-perfume.jpg'"/>
+                    </a>
+                    <div th:if="${item.product.featured}" class="product-card-badge">Nổi bật</div>
+                    <div th:if="${item.product.salePrice != null and item.product.salePrice > 0}" class="product-card-badge badge-sale">Sale</div>
+                    <div class="product-card-actions">
+                        <button class="product-card-action-btn wishlist-btn active"
+                                th:data-product-id="${item.product.id}"
+                                title="Xóa khỏi yêu thích"
+                                onclick="toggleWishlistBtn(this)">
+                            <i class="fa fa-heart"></i>
+                        </button>
+                        <a th:href="@{/products/{slug}(slug=${item.product.slug ?: 'unknown'})}" class="product-card-action-btn" title="Xem chi tiết">
+                            <i class="fa fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="product-card-body">
+                    <div class="product-card-brand" th:text="${item.product.brand?.name}">Brand</div>
+                    <a th:href="@{/products/{slug}(slug=${item.product.slug ?: 'unknown'})}" class="product-card-name" th:text="${item.product.name}">Product Name</a>
+                    <div class="product-card-notes" th:if="${item.product.scentFamily}" th:text="${item.product.scentFamily}"></div>
+                </div>
+                <div class="product-card-footer">
+                    <div class="product-price">
+                        <div class="price-current" th:text="${#numbers.formatDecimal(item.product.effectivePrice, 0, 'COMMA', 0, 'POINT') + ' VND'}">0 VND</div>
+                        <div th:if="${item.product.salePrice != null and item.product.salePrice > 0}"
+                             class="price-original"
+                             th:text="${#numbers.formatDecimal(item.product.price, 0, 'COMMA', 0, 'POINT') + ' VND'}"></div>
+                    </div>
+                    <form th:if="${item.product.stockQuantity > 0}" th:action="@{/cart/add}" method="post" style="margin:0;">
+                        <input type="hidden" name="productId" th:value="${item.product.id}"/>
+                        <input type="hidden" name="quantity" value="1"/>
+                        <button type="submit" class="btn-add-cart" title="Thêm vào giỏ hàng">
+                            <i class="fa fa-plus"></i>
+                        </button>
+                    </form>
+                    <span th:unless="${item.product.stockQuantity > 0}" style="font-size:.75rem;color:var(--danger);">Hết hàng</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: chatbot}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

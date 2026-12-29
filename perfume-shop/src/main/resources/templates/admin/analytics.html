@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Phân tích hành vi khách hàng')}"></head>
+<body>
+<div class="admin-layout">
+<aside th:replace="~{fragments/layout :: adminSidebar('/admin/analytics')}"></aside>
+<main class="admin-main"><div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem">
+    <div><h1>Phân tích hành vi khách hàng</h1><p>Dữ liệu ghi nhận thực tế từ website</p></div>
+    <form method="get" action="/admin/analytics"><label>Khoảng thời gian </label><select name="days" onchange="this.form.submit()"><option value="1" th:selected="${days == 1}">Hôm nay</option><option value="7" th:selected="${days == 7}">7 ngày</option><option value="30" th:selected="${days == 30}">30 ngày</option><option value="90" th:selected="${days == 90}">90 ngày</option></select></form>
+  </div>
+  <div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem">
+    <div class="stat-card"><div class="stat-label">Tổng lượt hành vi</div><div class="stat-value" th:text="${totalEvents}">0</div></div>
+    <div class="stat-card"><div class="stat-label">Khách truy cập (ước tính theo phiên)</div><div class="stat-value" th:text="${visitors}">0</div></div>
+    <div class="stat-card"><div class="stat-label">Lượt chat AI</div><div class="stat-value" th:text="${chatCount}">0</div></div>
+    <div class="stat-card"><div class="stat-label">Lượt thêm giỏ</div><div class="stat-value" th:text="${cartAdds}">0</div></div>
+    <div class="stat-card"><div class="stat-label">Sự kiện mua hàng</div><div class="stat-value" th:text="${purchaseEvents}">0</div></div>
+  </div>
+  <div class="admin-card" style="margin-top:1.5rem"><h2>Hành vi theo loại</h2><div class="table-responsive"><table class="table"><thead><tr><th>Hành vi</th><th>Số lượt</th></tr></thead><tbody><tr th:each="r : ${eventRows}"><td th:text="${r.type}"></td><td th:text="${r.count}"></td></tr><tr th:if="${#lists.isEmpty(eventRows)}"><td colspan="2">Chưa có dữ liệu trong khoảng thời gian này.</td></tr></tbody></table></div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-top:1rem">
+    <div class="admin-card"><h2>Sản phẩm được xem nhiều</h2><table class="table"><thead><tr><th>Sản phẩm</th><th>Lượt xem</th></tr></thead><tbody><tr th:each="r : ${productRows}"><td><a th:href="@{/products/{slug}(slug=${r.slug})}" th:text="${r.name}"></a></td><td th:text="${r.count}"></td></tr><tr th:if="${#lists.isEmpty(productRows)}"><td colspan="2">Chưa có lượt xem sản phẩm.</td></tr></tbody></table></div>
+    <div class="admin-card"><h2>Từ khóa tìm kiếm phổ biến</h2><table class="table"><thead><tr><th>Từ khóa</th><th>Lượt tìm</th></tr></thead><tbody><tr th:each="r : ${searchRows}"><td th:text="${r.term}"></td><td th:text="${r.count}"></td></tr><tr th:if="${#lists.isEmpty(searchRows)}"><td colspan="2">Chưa có dữ liệu tìm kiếm.</td></tr></tbody></table></div>
+  </div>
+  <p style="margin-top:1rem;color:#777;font-size:.85rem">Lưu ý: khách không đăng nhập được nhận diện theo phiên trình duyệt; số liệu không phải định danh cá nhân. Một lượt mua hiện được ghi nhận khi đơn hàng được tạo thành công.</p>
+</div></main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body></html>

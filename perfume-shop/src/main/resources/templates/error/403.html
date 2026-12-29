@@ -1,0 +1,13 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Truy cap bi tu choi')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="main-content section" style="text-align:center;padding:6rem 2rem;">
+    <i class="fa fa-lock" style="font-size:4rem;color:var(--gold);margin-bottom:1.5rem;display:block;"></i>
+    <h1 style="font-size:2rem;margin-bottom:.75rem;">403 — Truy cập bị từ chối</h1>
+    <p style="color:var(--gray-600);margin-bottom:2rem;">Bạn không có quyền truy cập trang này.</p>
+    <a href="/" class="btn btn-primary btn-lg"><i class="fa fa-home"></i> Về trang chủ</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body></html>

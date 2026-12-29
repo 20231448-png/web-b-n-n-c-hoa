@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đơn hàng của tôi')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="main-content section">
+<div class="container" style="max-width:860px;">
+  <div th:replace="~{fragments/layout :: alerts}"></div>
+
+  <!-- Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h1 style="font-size:1.5rem;margin:0;">Đơn hàng của tôi</h1>
+      <div style="font-size:.85rem;color:var(--gray-500);margin-top:.25rem;">Theo dõi trạng thái và lịch sử mua hàng</div>
+    </div>
+    <a href="/products" class="btn btn-primary" style="display:flex;align-items:center;gap:.5rem;">
+      <i class="fa fa-plus"></i> Mua thêm
+    </a>
+  </div>
+
+  <!-- Empty -->
+  <div th:if="${orders.isEmpty()}" class="empty-state">
+    <i class="fa fa-box-open"></i>
+    <h3>Bạn chưa có đơn hàng nào</h3>
+    <p>Hãy khám phá cửa hàng và đặt hàng đầu tiên!</p>
+    <a href="/products" class="btn btn-primary">Mua sắm ngay</a>
+  </div>
+
+  <!-- Order list -->
+  <div th:unless="${orders.isEmpty()}" style="display:flex;flex-direction:column;gap:1rem;">
+    <div th:each="order : ${orders}"
+         style="background:white;border-radius:14px;border:1px solid var(--gray-200);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:box-shadow .2s;"
+         onmouseenter="this.style.boxShadow='0 4px 20px rgba(0,0,0,.1)'" onmouseleave="this.style.boxShadow='0 2px 8px rgba(0,0,0,.04)'">
+
+      <!-- Order Header -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.5rem;background:linear-gradient(135deg,#fafaf8,#f5f0e8);border-bottom:1px solid var(--gray-100);flex-wrap:wrap;gap:.5rem;">
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <a th:href="@{/account/orders/{id}(id=${order.id})}"
+             style="font-weight:800;font-size:1rem;color:var(--gold);text-decoration:none;"
+             th:text="${order.orderCode}">ORD-001</a>
+          <span style="font-size:.8rem;color:var(--gray-500);">
+            <i class="fa fa-clock" style="margin-right:.3rem;"></i>
+            <span th:text="${#temporals.format(order.placedAt,'dd/MM/yyyy HH:mm')}"></span>
+          </span>
+        </div>
+        <span class="badge" th:classappend="${order.orderStatus.cssClass}" th:text="${order.orderStatus.label}"></span>
+      </div>
+
+      <!-- Mini Timeline -->
+      <div style="padding:.85rem 1.5rem;background:#fdfcfa;border-bottom:1px solid var(--gray-100);overflow-x:auto;">
+        <div style="display:flex;align-items:center;min-width:420px;">
+
+          <!-- Step 0: PENDING -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:.25rem;min-width:70px;">
+            <div th:style="${order.orderStatus.ordinal() >= 0} ? 'width:28px;height:28px;border-radius:50%;background:var(--gold);color:white;display:flex;align-items:center;justify-content:center;font-size:.7rem;' : 'width:28px;height:28px;border-radius:50%;background:#e5e7eb;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:.7rem;'">
+              <i class="fa fa-clock"></i>
+            </div>
+            <div th:style="${order.orderStatus.ordinal() >= 0} ? 'font-size:.65rem;font-weight:600;color:var(--gold);text-align:center;' : 'font-size:.65rem;color:#9ca3af;text-align:center;'">Chờ xác nhận</div>
+          </div>
+          <div th:style="${order.orderStatus.ordinal() >= 1} ? 'flex:1;height:2px;background:var(--gold);min-width:20px;' : 'flex:1;height:2px;background:#e5e7eb;min-width:20px;'"></div>
+
+          <!-- Step 1: CONFIRMED -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:.25rem;min-width:70px;">
+            <div th:style="${order.orderStatus.ordinal() >= 1} ? 'width:28px;height:28px;border-radius:50%;background:var(--gold);color:white;display:flex;align-items:center;justify-content:center;font-size:.7rem;' : 'width:28px;height:28px;border-radius:50%;background:#e5e7eb;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:.7rem;'">
+              <i class="fa fa-check"></i>
+            </div>
+            <div th:style="${order.orderStatus.ordinal() >= 1} ? 'font-size:.65rem;font-weight:600;color:var(--gold);text-align:center;' : 'font-size:.65rem;color:#9ca3af;text-align:center;'">Đã xác nhận</div>
+          </div>
+          <div th:style="${order.orderStatus.ordinal() >= 2} ? 'flex:1;height:2px;background:var(--gold);min-width:20px;' : 'flex:1;height:2px;background:#e5e7eb;min-width:20px;'"></div>
+
+          <!-- Step 2: PROCESSING -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:.25rem;min-width:70px;">
+            <div th:style="${order.orderStatus.ordinal() >= 2} ? 'width:28px;height:28px;border-radius:50%;background:var(--gold);color:white;display:flex;align-items:center;justify-content:center;font-size:.7rem;' : 'width:28px;height:28px;border-radius:50%;background:#e5e7eb;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:.7rem;'">
+              <i class="fa fa-cog"></i>
+            </div>
+            <div th:style="${order.orderStatus.ordinal() >= 2} ? 'font-size:.65rem;font-weight:600;color:var(--gold);text-align:center;' : 'font-size:.65rem;color:#9ca3af;text-align:center;'">Xử lý</div>
+          </div>
+          <div th:style="${order.orderStatus.ordinal() >= 3} ? 'flex:1;height:2px;background:var(--gold);min-width:20px;' : 'flex:1;height:2px;background:#e5e7eb;min-width:20px;'"></div>
+
+          <!-- Step 3: SHIPPING -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:.25rem;min-width:70px;">
+            <div th:style="${order.orderStatus.ordinal() >= 3} ? 'width:28px;height:28px;border-radius:50%;background:var(--gold);color:white;display:flex;align-items:center;justify-content:center;font-size:.7rem;' : 'width:28px;height:28px;border-radius:50%;background:#e5e7eb;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:.7rem;'">
+              <i class="fa fa-truck"></i>
+            </div>
+            <div th:style="${order.orderStatus.ordinal() >= 3} ? 'font-size:.65rem;font-weight:600;color:var(--gold);text-align:center;' : 'font-size:.65rem;color:#9ca3af;text-align:center;'">Giao hàng</div>
+          </div>
+          <div th:style="${order.orderStatus.ordinal() >= 4} ? 'flex:1;height:2px;background:var(--gold);min-width:20px;' : 'flex:1;height:2px;background:#e5e7eb;min-width:20px;'"></div>
+
+          <!-- Step 4: COMPLETED -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:.25rem;min-width:70px;">
+            <div th:style="${order.orderStatus.ordinal() >= 4} ? 'width:28px;height:28px;border-radius:50%;background:var(--gold);color:white;display:flex;align-items:center;justify-content:center;font-size:.7rem;' : 'width:28px;height:28px;border-radius:50%;background:#e5e7eb;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:.7rem;'">
+              <i class="fa fa-home"></i>
+            </div>
+            <div th:style="${order.orderStatus.ordinal() >= 4} ? 'font-size:.65rem;font-weight:600;color:var(--gold);text-align:center;' : 'font-size:.65rem;color:#9ca3af;text-align:center;'">Hoàn thành</div>
+          </div>
+
+          <!-- Cancelled indicator -->
+          <div th:if="${order.orderStatus.name() == 'CANCELLED'}"
+               style="margin-left:.75rem;padding:.2rem .6rem;background:#fee2e2;color:#dc2626;border-radius:99px;font-size:.7rem;font-weight:600;white-space:nowrap;">
+            <i class="fa fa-ban"></i> Đã hủy
+          </div>
+        </div>
+        <!-- Live location bar -->
+        <div th:if="${order.currentLocation != null and !order.currentLocation.isEmpty()}"
+             style="margin-top:.65rem;padding:.45rem .75rem;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.78rem;color:#0369a1;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;">
+          <i class="fa fa-map-marker-alt" style="color:#0284c7;"></i>
+          <strong>Vị trí hiện tại:</strong>
+          <span style="color:#0f172a;font-weight:600;" th:text="${order.currentLocation}"></span>
+          <span th:if="${order.trackingCode != null and !order.trackingCode.isEmpty()}"
+                style="margin-left:auto;font-family:monospace;font-weight:600;"
+                th:text="${(order.shippingCarrier != null ? order.shippingCarrier + ' • ' : '') + order.trackingCode}"></span>
+        </div>
+      </div>
+
+      <!-- Order Body -->
+      <div style="padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+        <!-- Product thumbnails -->
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+          <div th:each="item,iter : ${order.items}" th:if="${iter.index < 3}"
+               style="width:44px;height:52px;border-radius:6px;overflow:hidden;border:2px solid var(--gray-100);">
+            <img th:if="${item.product != null}" th:src="${item.product.primaryImageUrl}"
+                 style="width:100%;height:100%;object-fit:cover;"
+                 onerror="this.src='/images/placeholder-perfume.jpg'"/>
+            <div th:unless="${item.product != null}"
+                 style="width:100%;height:100%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--gray-400);">
+              <i class="fa fa-box"></i>
+            </div>
+          </div>
+          <div th:if="${order.items.size() > 3}"
+               style="width:44px;height:52px;border-radius:6px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600;color:var(--gray-500);">
+            +<span th:text="${order.items.size() - 3}"></span>
+          </div>
+          <div style="margin-left:.5rem;">
+            <div style="font-size:.85rem;font-weight:600;" th:text="${order.items.size()} + ' sản phẩm'"></div>
+            <div style="font-size:.78rem;color:var(--gray-500);" th:text="${order.paymentMethod}"></div>
+          </div>
+        </div>
+
+        <!-- Total + Actions -->
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:.75rem;color:var(--gray-500);">Tổng tiền</div>
+            <div style="font-family:var(--font-serif);font-weight:800;font-size:1.15rem;color:var(--gold);"
+                 th:text="${#numbers.formatDecimal(order.totalAmount,0,'COMMA',0,'POINT') + ' VND'}"></div>
+          </div>
+          <div style="display:flex;gap:.5rem;">
+            <a th:href="@{/account/orders/{id}(id=${order.id})}" class="btn btn-dark btn-sm"
+               style="display:flex;align-items:center;gap:.4rem;">
+              <i class="fa fa-eye"></i> Chi tiết
+            </a>
+            <form th:if="${order.orderStatus.name() == 'PENDING'}"
+                  th:action="@{/account/orders/{id}/cancel(id=${order.id})}" method="post"
+                  onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?')">
+              <button type="submit" class="btn btn-sm"
+                      style="background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;display:flex;align-items:center;gap:.4rem;">
+                <i class="fa fa-times"></i> Hủy
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: chatbot}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

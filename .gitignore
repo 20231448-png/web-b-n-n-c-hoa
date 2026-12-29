@@ -1,0 +1,30 @@
+# Maven / Java build output
+target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE & editor
+.vscode/
+**/.vscode/
+.idea/
+*.iml
+.mybatis/
+**/.mybatis/
+
+# Secrets & local keys
+groq.key.txt
+**/groq.key.txt
+.env
+
+# Logs & temp
+*.log
+.github/modernize/
+
+# Node / Playwright test artifacts
+node_modules/
+**/node_modules/
+test-results/
+playwright-report/

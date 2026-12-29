@@ -1,0 +1,253 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/layout :: head('Sản phẩm')}"></head>
+
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="main-content section">
+        <div class="container">
+            <!-- Breadcrumb -->
+            <div style="font-size:.875rem;color:var(--gray-600);margin-bottom:1.5rem;">
+                <a href="/" style="color:var(--gold);">Trang chủ</a>
+                <span style="margin:0 .5rem;">›</span>
+                <span>Sản phẩm</span>
+                <span th:if="${searchQuery}" style="margin:0 .5rem;">›</span>
+                <span th:if="${searchQuery}" th:text="'Tìm kiếm: ' + ${searchQuery}"></span>
+            </div>
+
+            <!-- Mobile filter toggle -->
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+                <h1 style="font-size:1.5rem;"
+                    th:text="${searchQuery != null} ? 'Kết quả tìm kiếm: ' + ${searchQuery} : 'Tất cả sản phẩm'">Sản
+                    phẩm</h1>
+                <button onclick="document.querySelector('.filter-sidebar').classList.toggle('show')"
+                    class="btn btn-dark btn-sm" style="display:none;" id="filterToggle">
+                    <i class="fa fa-filter"></i> Lọc
+                </button>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="shop-layout">
+                <!-- ── FILTER SIDEBAR ── -->
+                <aside class="filter-sidebar">
+                    <form th:action="@{/products}" method="get" id="filterForm" onsubmit="cleanFilterForm(event)">
+                        <div
+                            style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+                            <h3 style="font-size:1rem;">Tìm Kiếm Nâng Cao</h3>
+                            <a href="/products" style="font-size:.8rem;color:var(--gold);">Xóa tất cả</a>
+                        </div>
+
+                        <!-- Brand -->
+                        <div class="filter-group">
+                            <div class="filter-group-title">Thương hiệu</div>
+                            <label class="filter-option">
+                                <input type="radio" name="brandId" value="" th:checked="${selectedBrandId == null}" />
+                                Tất cả
+                            </label>
+                            <label th:each="brand : ${brands}" class="filter-option">
+                                <input type="radio" name="brandId" th:value="${brand.id}"
+                                    th:checked="${selectedBrandId == brand.id}" />
+                                <span th:text="${brand.name}">Brand</span>
+                            </label>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="filter-group">
+                            <div class="filter-group-title">Danh mục</div>
+                            <label class="filter-option">
+                                <input type="radio" name="categoryId" value=""
+                                    th:checked="${selectedCategoryId == null}" /> Tất cả
+                            </label>
+                            <label th:each="cat : ${categories}" class="filter-option">
+                                <input type="radio" name="categoryId" th:value="${cat.id}"
+                                    th:checked="${selectedCategoryId == cat.id}" />
+                                <span th:text="${cat.name}">Category</span>
+                            </label>
+                        </div>
+
+                        <!-- Target Group -->
+                        <div class="filter-group">
+                            <div class="filter-group-title">Đối tượng</div>
+                            <label class="filter-option"><input type="radio" name="targetGroup" value=""
+                                    th:checked="${selectedTargetGroup == null}" /> Tất cả</label>
+                            <label class="filter-option"><input type="radio" name="targetGroup" value="MEN"
+                                    th:checked="${selectedTargetGroup == 'MEN'}" /> Nam</label>
+                            <label class="filter-option"><input type="radio" name="targetGroup" value="WOMEN"
+                                    th:checked="${selectedTargetGroup == 'WOMEN'}" /> Nữ</label>
+                            <label class="filter-option"><input type="radio" name="targetGroup" value="UNISEX"
+                                    th:checked="${selectedTargetGroup == 'UNISEX'}" /> Unisex</label>
+                        </div>
+
+                        <!-- Scent Family -->
+                        <div class="filter-group"
+                            th:if="${scentFamilies != null and not #lists.isEmpty(scentFamilies)}">
+                            <div class="filter-group-title">Nhóm hương</div>
+                            <label class="filter-option">
+                                <input type="radio" name="scentFamily" value=""
+                                    th:checked="${selectedScentFamily == null}" /> Tất cả
+                            </label>
+                            <label th:each="sf : ${scentFamilies}" class="filter-option">
+                                <input type="radio" name="scentFamily" th:value="${sf}"
+                                    th:checked="${selectedScentFamily == sf}" />
+                                <span th:text="${sf}"></span>
+                            </label>
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="filter-group">
+                            <div class="filter-group-title">Khoảng giá (VND)</div>
+                            <div class="price-range-inputs">
+                                <input type="number" name="minPrice" placeholder="Từ" th:value="${minPrice}" min="0" />
+                                <input type="number" name="maxPrice" placeholder="Đến" th:value="${maxPrice}" min="0" />
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="sort" th:value="${currentSort}" />
+                        <button type="submit" class="btn btn-primary w-full" style="margin-top:.5rem;">
+                            <i class="fa fa-search"></i> Áp dụng Tìm Kiếm
+                        </button>
+                    </form>
+                </aside>
+
+                <!-- ── PRODUCT LIST ── -->
+                <div>
+                    <!-- Sort bar -->
+                    <div class="sort-bar">
+                        <span th:text="${products.totalElements} + ' sản phẩm'">0 sản phẩm</span>
+                        <select class="sort-select" onchange="changeSort(this.value)">
+                            <option value="newest" th:selected="${currentSort == 'newest'}">Mới nhất</option>
+                            <option value="price_asc" th:selected="${currentSort == 'price_asc'}">Giá tăng dần</option>
+                            <option value="price_desc" th:selected="${currentSort == 'price_desc'}">Giá giảm dần
+                            </option>
+                            <option value="name_asc" th:selected="${currentSort == 'name_asc'}">Tên A-Z</option>
+                        </select>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div th:if="${products.isEmpty()}" class="empty-state">
+                        <i class="fa fa-search"></i>
+                        <h3>Không tìm thấy sản phẩm</h3>
+                        <p>Thử thay đổi Tìm Kiếm Nâng Cao hoặc từ khóa tìm kiếm</p>
+                        <a href="/products" class="btn btn-primary">Xem tất cả sản phẩm</a>
+                    </div>
+
+                    <!-- Products grid -->
+                    <div class="products-grid" th:unless="${products.isEmpty()}">
+                        <div th:each="product : ${products.content}" class="product-card">
+                            <div class="product-card-img">
+                                <a th:href="@{/products/{slug}(slug=${product.slug ?: 'unknown'})}">
+                                    <img th:src="${product.primaryImageUrl}" th:alt="${product.name}"
+                                        onerror="this.src='/images/placeholder-perfume.jpg'" />
+                                </a>
+                                <div th:if="${product.featured}" class="product-card-badge">Nổi bật</div>
+                                <div th:if="${product.salePrice != null and product.salePrice > 0}"
+                                    class="product-card-badge badge-sale">Sale</div>
+                                <div class="product-card-actions">
+                                    <button class="product-card-action-btn wishlist-btn"
+                                        th:data-product-id="${product.id}" title="Thêm vào yêu thích"
+                                        onclick="toggleWishlistBtn(this)">
+                                        <i class="fa fa-heart"></i>
+                                    </button>
+                                    <a th:href="@{/products/{slug}(slug=${product.slug ?: 'unknown'})}"
+                                        class="product-card-action-btn" title="Xem chi tiết">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                    <form th:action="@{/compare/add}" method="post" style="display:inline;">
+                                        <input type="hidden" name="productId" th:value="${product.id}" />
+                                        <button type="submit" class="product-card-action-btn" title="So sánh">
+                                            <i class="fa fa-balance-scale"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="product-card-body">
+                                <div class="product-card-brand" th:text="${product.brand?.name}">Brand</div>
+                                <a th:href="@{/products/{slug}(slug=${product.slug ?: 'unknown'})}"
+                                    class="product-card-name" th:text="${product.name}">Product Name</a>
+                                <div class="product-card-notes" th:if="${product.scentFamily}"
+                                    th:text="${product.scentFamily}"></div>
+                            </div>
+                            <div class="product-card-footer">
+                                <div class="product-price">
+                                    <div class="price-current"
+                                        th:text="${#numbers.formatDecimal(product.effectivePrice, 0, 'COMMA', 0, 'POINT') + ' VND'}">
+                                        0 VND</div>
+                                    <div th:if="${product.salePrice != null and product.salePrice > 0}"
+                                        class="price-original"
+                                        th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT') + ' VND'}">
+                                    </div>
+                                </div>
+                                <form th:if="${product.stockQuantity > 0}" th:action="@{/cart/add}" method="post"
+                                    style="margin:0;">
+                                    <input type="hidden" name="productId" th:value="${product.id}" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn-add-cart" title="Thêm vào giỏ hàng">
+                                        <i class="fa fa-plus"></i>
+                                    </button>
+                                </form>
+                                <span th:unless="${product.stockQuantity > 0}"
+                                    style="font-size:.75rem;color:var(--danger);">Hết hàng</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div th:replace="~{fragments/layout :: pagination(${products}, '/products?sort=' + ${currentSort}
+                    + (${selectedBrandId != null} ? '&brandId=' + ${selectedBrandId} : '')
+                    + (${selectedCategoryId != null} ? '&categoryId=' + ${selectedCategoryId} : '')
+                    + (${selectedScentFamily != null} ? '&scentFamily=' + ${selectedScentFamily} : '')
+                    + (${searchQuery != null} ? '&q=' + ${searchQuery} : '')
+                    + (${selectedTargetGroup != null} ? '&targetGroup=' + ${selectedTargetGroup} : '')
+                    )}">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <div th:replace="~{fragments/layout :: chatbot}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+    <script>
+        /* ── Xóa các params rỗng trước khi submit filter form ── */
+        function cleanFilterForm(e) {
+            e.preventDefault();
+            const form = document.getElementById('filterForm');
+            const url = new URL('/products', window.location.origin);
+
+            // Lấy sort
+            const sort = form.querySelector('[name="sort"]').value || 'newest';
+            url.searchParams.set('sort', sort);
+
+            // Radio groups: chỉ thêm nếu có giá trị thực (không rỗng)
+            ['brandId', 'categoryId', 'targetGroup', 'scentFamily'].forEach(name => {
+                const checked = form.querySelector('input[name="' + name + '"]:checked');
+                if (checked && checked.value !== '') {
+                    url.searchParams.set(name, checked.value);
+                }
+            });
+
+            // Price range: chỉ thêm nếu có giá trị
+            const minPrice = form.querySelector('[name="minPrice"]').value.trim();
+            const maxPrice = form.querySelector('[name="maxPrice"]').value.trim();
+            if (minPrice) url.searchParams.set('minPrice', minPrice);
+            if (maxPrice) url.searchParams.set('maxPrice', maxPrice);
+
+            window.location.href = url.toString();
+        }
+
+        function changeSort(value) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('sort', value);
+            url.searchParams.set('page', '0');
+            window.location.href = url.toString();
+        }
+
+        document.getElementById('filterToggle') && (document.getElementById('filterToggle').style.display = 'flex');
+    </script>
+</body>
+
+</html>

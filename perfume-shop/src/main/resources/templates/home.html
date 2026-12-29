@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Trang chu')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<main class="main-content">
+
+    <!-- ══ HERO BANNER ══════════════════════════════════════════ -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-eyebrow">Bộ sưu tập mới 2025</div>
+            <h1 class="hero-title">Nước hoa <em>cao cấp</em><br/>Dành cho bạn</h1>
+            <p class="hero-subtitle">Khám phá hàng trăm mùi hương độc đáo từ các thương hiệu nổi tiếng thế giới</p>
+            <div class="hero-badges">
+                <span><i class="fa fa-check-circle"></i> Chính hãng 100%</span>
+                <span><i class="fa fa-truck"></i> Giao nhanh toàn quốc</span>
+                <span><i class="fa fa-gift"></i> Gói quà miễn phí</span>
+            </div>
+            <div class="hero-cta">
+                <a href="/products" class="btn btn-primary btn-lg">
+                    <i class="fa fa-shopping-bag"></i> Khám phá ngay
+                </a>
+                <a href="/account/recommendations" class="btn btn-outline btn-lg" sec:authorize="isAuthenticated()">
+                    <i class="fa fa-star"></i> Gợi ý cho bạn
+                </a>
+                <a href="/register" class="btn btn-outline btn-lg" sec:authorize="!isAuthenticated()">
+                    <i class="fa fa-user-plus"></i> Đăng ký miễn phí
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ FLASH MESSAGES ═══════════════════════════════════════ -->
+    <div th:if="${successMsg != null or errorMsg != null}" style="max-width:1400px;margin:1rem auto;padding:0 2rem;">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+    </div>
+
+    <!-- ══ BRAND LOGOS (CAROUSEL) ═══════════════════════════════ -->
+    <section class="section section-cream section-sm home-carousel-section" th:if="${brands != null and !brands.isEmpty()}">
+        <div class="container">
+            <div class="carousel-head">
+                <div class="carousel-head-left">
+                    <div class="section-eyebrow">Đối tác chính hãng</div>
+                    <h2>Thương hiệu hàng đầu</h2>
+                    <div class="carousel-accent-bar"></div>
+                </div>
+                <div class="carousel-head-right">
+                    <a href="/products" class="carousel-more-link">Xem tất cả <i class="fa fa-arrow-right"></i></a>
+                    <div class="carousel-nav">
+                        <button type="button" class="carousel-btn" onclick="scrollCarousel('brandsTrack', -1)" aria-label="Cuộn trái">
+                            <i class="fa fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="carousel-btn" onclick="scrollCarousel('brandsTrack', 1)" aria-label="Cuộn phải">
+                            <i class="fa fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-viewport">
+                <div class="carousel-track carousel-track-brands" id="brandsTrack">
+                    <a th:each="brand : ${brands}"
+                       th:href="@{/products(brandId=${brand.id})}"
+                       class="brand-card-pro">
+                        <div class="brand-card-media">
+                            <img th:if="${brand.logoUrl != null and !brand.logoUrl.isBlank()}"
+                                 th:src="${brand.logoUrl}" th:alt="${brand.name}"
+                                 class="brand-logo-img" onerror="this.style.display='none'"/>
+                            <div class="brand-monogram" th:unless="${brand.logoUrl != null and !brand.logoUrl.isBlank()}"
+                                 th:text="${brand.name.substring(0,1)}">C</div>
+                        </div>
+                        <div class="brand-card-info">
+                            <div class="brand-card-name" th:text="${brand.name}">Brand</div>
+                            <div class="brand-card-country"
+                                 th:text="${brand.country == 'France' ? 'Pháp' : (brand.country == 'Italy' ? 'Ý' : (brand.country == 'USA' ? 'Mỹ' : (brand.country == 'United Kingdom' ? 'Anh Quốc' : (brand.country ?: 'Quốc tế'))))}">Pháp</div>
+                        </div>
+                        <span class="brand-card-arrow"><i class="fa fa-arrow-right"></i></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ FEATURED PRODUCTS ════════════════════════════════════ -->
+    <section class="section" th:if="${featuredProducts != null and !featuredProducts.isEmpty()}">
+        <div class="container">
+            <div class="section-header">
+                <h2>Sản phẩm nổi bật</h2>
+                <div class="section-divider"></div>
+                <p>Những lựa chọn được yêu thích nhất tại Perfume House</p>
+            </div>
+            <div class="products-grid">
+                <div th:each="product : ${featuredProducts}" class="product-card">
+                    <div class="product-card-img">
+                        <a th:href="@{/products/{slug}(slug=${product.slug ?: 'unknown'})}">
+                            <img th:src="${product.primaryImageUrl}"
+                                 th:alt="${product.name}"
+                                 onerror="this.src='/images/placeholder-perfume.jpg'"/>
+                        </a>
+                        <div th:if="${product.featured}" class="product-card-badge">Nổi bật</div>
+                        <div th:if="${product.salePrice != null and product.salePrice > 0}" class="product-card-badge badge-sale">Sale</div>
+                        <div class="product-card-actions">
+                            <button class="product-card-action-btn wishlist-btn"
+                                    th:data-product-id="${product.id}"
+                                    title="Thêm vào yêu thích"
+                                    onclick="toggleWishlistBtn(this)">
+                                <i class="fa fa-heart"></i>
+                            </button>
+                            <a th:href="@{/products/{slug}(slug=${product.slug ?: 'unknown'})}" class="product-card-action-btn" title="Xem chi tiết">
+                                <i class="fa fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <div class="product-card-brand" th:text="${product.brand?.name}">Brand</div>
+                        <a th:href="@{/products/{slug}(slug=${product.slug ?: 'unknown'})}" class="product-card-name" th:text="${product.name}">Product Name</a>
+                        <div class="product-card-notes" th:if="${product.scentFamily}" th:text="${product.scentFamily}"></div>
+                    </div>
+                    <div class="product-card-footer">
+                        <div class="product-price">
+                            <div class="price-current" th:text="${#numbers.formatDecimal(product.effectivePrice, 0, 'COMMA', 0, 'POINT') + ' VND'}">0 VND</div>
+                            <div th:if="${product.salePrice != null and product.salePrice > 0}"
+                                 class="price-original"
+                                 th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT') + ' VND'}"></div>
+                        </div>
+                        <form th:if="${product.stockQuantity > 0}" th:action="@{/cart/add}" method="post" style="margin:0;">
+                            <input type="hidden" name="productId" th:value="${product.id}"/>
+                            <input type="hidden" name="quantity" value="1"/>
+                            <button type="submit" class="btn-add-cart" title="Thêm vào giỏ hàng">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        </form>
+                        <span th:unless="${product.stockQuantity > 0}" style="font-size:.75rem;color:var(--danger);">Hết hàng</span>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align:center;margin-top:2.5rem;">
+                <a href="/products" class="btn btn-dark btn-lg">
+                    Xem tất cả sản phẩm <i class="fa fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ CATEGORIES (CAROUSEL) ════════════════════════════════ -->
+    <section class="section section-cream section-sm home-carousel-section" th:if="${categories != null and !categories.isEmpty()}">
+        <div class="container">
+            <div class="carousel-head">
+                <div class="carousel-head-left">
+                    <div class="section-eyebrow">Khám phá</div>
+                    <h2>Danh mục sản phẩm</h2>
+                    <div class="carousel-accent-bar"></div>
+                    <p class="carousel-subtitle">Chọn bộ sưu tập mùi hương phù hợp phong cách và hoàn cảnh của bạn</p>
+                </div>
+                <div class="carousel-head-right">
+                    <a href="/products" class="carousel-more-link">Tất cả danh mục <i class="fa fa-arrow-right"></i></a>
+                    <div class="carousel-nav">
+                        <button type="button" class="carousel-btn" onclick="scrollCarousel('categoriesTrack', -1)" aria-label="Cuộn trái">
+                            <i class="fa fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="carousel-btn" onclick="scrollCarousel('categoriesTrack', 1)" aria-label="Cuộn phải">
+                            <i class="fa fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-viewport">
+                <div class="carousel-track carousel-track-categories" id="categoriesTrack">
+                    <a th:each="cat : ${categories}"
+                       th:href="@{/products(categoryId=${cat.id})}"
+                       class="category-card-pro">
+                        <div class="category-pro-icon">
+                            <i th:class="${#strings.containsIgnoreCase(cat.slug ?: '', 'nam') ? 'fa fa-mars' : (#strings.containsIgnoreCase(cat.slug ?: '', 'nu') ? 'fa fa-venus' : (#strings.containsIgnoreCase(cat.slug ?: '', 'mini') ? 'fa fa-vial' : 'fa fa-spa'))}"></i>
+                        </div>
+                        <div class="category-pro-body">
+                            <div class="category-pro-name" th:text="${cat.name}">Category</div>
+                            <div class="category-pro-desc" th:text="${cat.description ?: 'Bộ sưu tập chính hãng'}">Bộ sưu tập</div>
+                            <span class="category-pro-cta">Khám phá <i class="fa fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ AI RECOMMENDATIONS (CAROUSEL) ════════════════════════ -->
+    <section class="section home-carousel-section" th:if="${recommendations != null and !recommendations.isEmpty()}">
+        <div class="container">
+            <div class="carousel-head">
+                <div class="carousel-head-left">
+                    <div class="section-eyebrow" sec:authorize="isAuthenticated()">Dành riêng cho bạn</div>
+                    <div class="section-eyebrow" sec:authorize="!isAuthenticated()">Đề cử</div>
+                    <h2 sec:authorize="isAuthenticated()">Gợi ý dành riêng cho bạn</h2>
+                    <h2 sec:authorize="!isAuthenticated()">Sản phẩm được yêu thích</h2>
+                    <div class="carousel-accent-bar"></div>
+                    <p class="carousel-subtitle" sec:authorize="isAuthenticated()">Cá nhân hóa dựa trên sở thích và lịch sử xem của bạn</p>
+                    <p class="carousel-subtitle" sec:authorize="!isAuthenticated()">Những chai nước hoa được khách hàng đánh giá cao nhất</p>
+                </div>
+                <div class="carousel-head-right">
+                    <a href="/account/recommendations" class="carousel-more-link" sec:authorize="isAuthenticated()">Xem tất cả <i class="fa fa-arrow-right"></i></a>
+                    <a href="/products" class="carousel-more-link" sec:authorize="!isAuthenticated()">Xem tất cả <i class="fa fa-arrow-right"></i></a>
+                    <div class="carousel-nav">
+                        <button type="button" class="carousel-btn" onclick="scrollCarousel('recTrack', -1)" aria-label="Cuộn trái">
+                            <i class="fa fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="carousel-btn" onclick="scrollCarousel('recTrack', 1)" aria-label="Cuộn phải">
+                            <i class="fa fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-viewport">
+                <div class="carousel-track carousel-track-products" id="recTrack">
+                    <div th:each="rec : ${recommendations}" class="product-card carousel-product-item">
+                        <div class="product-card-img">
+                            <a th:href="@{/products/{slug}(slug=${rec.slug})}">
+                                <img th:src="${rec.imageUrl}" th:alt="${rec.name}"
+                                     onerror="this.src='/images/placeholder-perfume.jpg'"/>
+                            </a>
+                            <div th:if="${rec.score > 5}" class="product-card-badge">Phù hợp bạn</div>
+                        </div>
+                        <div class="product-card-body">
+                            <div class="product-card-brand" th:text="${rec.brandName}"></div>
+                            <a th:href="@{/products/{slug}(slug=${rec.slug})}"
+                               class="product-card-name" th:text="${rec.name}"></a>
+                            <div th:if="${rec.reason}" class="rec-reason" th:text="${rec.reason}"></div>
+                        </div>
+                        <div class="product-card-footer">
+                            <div class="product-price">
+                                <div class="price-current"
+                                     th:text="${#numbers.formatDecimal(rec.effectivePrice,0,'COMMA',0,'POINT')+' VND'}"></div>
+                            </div>
+                            <button type="button" class="btn-add-cart"
+                                    th:onclick="|addToCartAjax(${rec.id})|"
+                                    title="Thêm vào giỏ"><i class="fa fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ BANNER STRIPS ════════════════════════════════════════ -->
+    <section class="section section-sm feature-strip">
+        <div class="container">
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fa fa-truck"></i></div>
+                    <h4>Miễn phí vận chuyển</h4>
+                    <p>Đơn hàng trên 500.000 VND</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fa fa-shield-alt"></i></div>
+                    <h4>Hàng chính hãng 100%</h4>
+                    <p>Cam kết chất lượng</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fa fa-undo"></i></div>
+                    <h4>Đổi trả 30 ngày</h4>
+                    <p>Không thích hoàn tiền</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: chatbot}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script>
+function scrollCarousel(trackId, direction) {
+    const track = document.getElementById(trackId);
+    if (!track) return;
+    const step = Math.max(300, Math.floor(track.clientWidth * 0.78));
+    track.scrollBy({ left: direction * step, behavior: 'smooth' });
+}
+
+function updateCarouselButtons(track) {
+    const section = track.closest('.home-carousel-section');
+    if (!section) return;
+    const prev = section.querySelector('.carousel-btn[aria-label="Cuộn trái"]');
+    const next = section.querySelector('.carousel-btn[aria-label="Cuộn phải"]');
+    if (!prev || !next) return;
+    prev.disabled = track.scrollLeft <= 4;
+    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+}
+
+document.querySelectorAll('.carousel-track').forEach(track => {
+    updateCarouselButtons(track);
+    track.addEventListener('scroll', () => updateCarouselButtons(track), { passive: true });
+    window.addEventListener('resize', () => updateCarouselButtons(track));
+
+    // Hỗ trợ kéo chuột ngang mượt mà trên máy tính
+    let isDown = false;
+    let startX = 0;
+    let scrollLeft = 0;
+    let dragged = false;
+
+    track.addEventListener('mousedown', e => {
+        if (e.target.closest('button, input, form')) return;
+        isDown = true;
+        dragged = false;
+        startX = e.pageX - track.offsetLeft;
+        scrollLeft = track.scrollLeft;
+        track.classList.add('is-dragging');
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (!isDown) return;
+        isDown = false;
+        track.classList.remove('is-dragging');
+    });
+
+    track.addEventListener('mousemove', e => {
+        if (!isDown) return;
+        const x = e.pageX - track.offsetLeft;
+        const walk = (x - startX) * 1.15;
+        if (Math.abs(walk) > 6) dragged = true;
+        if (dragged) {
+            e.preventDefault();
+            track.scrollLeft = scrollLeft - walk;
+        }
+    });
+
+    track.addEventListener('click', e => {
+        if (dragged) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragged = false;
+        }
+    }, true);
+});
+</script>
+
+</body>
+</html>

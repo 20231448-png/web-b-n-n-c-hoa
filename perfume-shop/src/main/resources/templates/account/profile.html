@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Tai khoan')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="main-content section">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="account-layout">
+            <!-- Sidebar -->
+            <aside class="account-sidebar">
+                <div class="account-sidebar-header">
+                    <div class="account-avatar" th:text="${currentUser.fullName.substring(0,1).toUpperCase()}">A</div>
+                    <div class="account-name" th:text="${currentUser.fullName}">User</div>
+                    <div class="account-email" th:text="${currentUser.email}">email</div>
+                </div>
+                <nav class="account-nav">
+                    <a href="/account" class="account-nav-link active"><i class="fa fa-user"></i> Hồ sơ</a>
+                    <a href="/account/orders" class="account-nav-link"><i class="fa fa-box"></i> Đơn hàng</a>
+                    <a href="/account/wishlist" class="account-nav-link"><i class="fa fa-heart"></i> Yêu thích</a>
+                    <a href="/account/addresses" class="account-nav-link"><i class="fa fa-map-marker-alt"></i> Địa chỉ</a>
+                    <a href="/account/recommendations" class="account-nav-link"><i class="fa fa-star"></i> Gợi ý AI</a>
+                    <a href="/logout" class="account-nav-link"><i class="fa fa-sign-out-alt"></i> Đăng xuất</a>
+                </nav>
+            </aside>
+
+            <!-- Main content -->
+            <div>
+                <h1 style="font-size:1.5rem;margin-bottom:2rem;">Thông tin tài khoản</h1>
+
+                <!-- Profile form -->
+                <div style="background:white;border-radius:12px;border:1px solid var(--gray-200);padding:1.5rem;margin-bottom:1.5rem;">
+                    <h3 style="font-size:1.1rem;margin-bottom:1.2rem;">Hồ sơ cá nhân</h3>
+                    <form th:action="@{/account/profile}" method="post">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                            <div class="form-group">
+                                <label class="form-label">Họ và tên</label>
+                                <input type="text" class="form-control" name="fullName" th:value="${currentUser.fullName}" required/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" th:value="${currentUser.email}" disabled/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tên đăng nhập</label>
+                                <input type="text" class="form-control" th:value="${currentUser.username}" disabled/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Số điện thoại</label>
+                                <input type="tel" class="form-control" name="phone" th:value="${currentUser.phone}"/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Ngày sinh</label>
+                                <input type="date" class="form-control" th:value="${currentUser.dateOfBirth}" disabled/>
+                                <div style="font-size:.8rem;color:var(--gold);margin-top:.3rem;" th:text="'Tuổi: ' + ${currentUser.age}"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Giới tính</label>
+                                <select class="form-control" name="gender">
+                                    <option value="">-- Chọn --</option>
+                                    <option value="MALE" th:selected="${currentUser.gender?.name() == 'MALE'}">Nam</option>
+                                    <option value="FEMALE" th:selected="${currentUser.gender?.name() == 'FEMALE'}">Nữ</option>
+                                    <option value="OTHER" th:selected="${currentUser.gender?.name() == 'OTHER'}">Khác</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top:.5rem;">
+                            <i class="fa fa-save"></i> Cập nhật hồ sơ
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Password change -->
+                <div style="background:white;border-radius:12px;border:1px solid var(--gray-200);padding:1.5rem;margin-bottom:1.5rem;">
+                    <h3 style="font-size:1.1rem;margin-bottom:1.2rem;">Đổi mật khẩu</h3>
+                    <form th:action="@{/account/change-password}" method="post" style="max-width:400px;">
+                        <div class="form-group">
+                            <label class="form-label">Mật khẩu hiện tại</label>
+                            <input type="password" class="form-control" name="oldPassword" required/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Mật khẩu mới</label>
+                            <input type="password" class="form-control" name="newPassword" required minlength="6"/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Xác nhận mật khẩu mới</label>
+                            <input type="password" class="form-control" name="confirmPassword" required minlength="6"/>
+                        </div>
+                        <button type="submit" class="btn btn-dark"><i class="fa fa-key"></i> Đổi mật khẩu</button>
+                    </form>
+                </div>
+
+                <!-- Personalization toggle -->
+                <div style="background:white;border-radius:12px;border:1px solid var(--gray-200);padding:1.5rem;">
+                    <h3 style="font-size:1.1rem;margin-bottom:.75rem;">Cá nhân hóa & Quyền riêng tư</h3>
+                    <p style="font-size:.875rem;color:var(--gray-600);margin-bottom:1rem;">
+                        Khi bật, chúng tôi sử dụng hành vi duyệt web của bạn để gợi ý nước hoa phù hợp hơn.
+                        Bạn có thể tắt bất cứ lúc nào.
+                    </p>
+                    <form th:action="@{/account/personalization}" method="post" style="display:flex;align-items:center;gap:1rem;">
+                        <input type="hidden" name="enabled" th:value="${!currentUser.personalizationEnabled}"/>
+                        <button type="submit" th:class="${currentUser.personalizationEnabled} ? 'btn btn-danger btn-sm' : 'btn btn-success btn-sm'">
+                            <span th:text="${currentUser.personalizationEnabled} ? 'Tắt cá nhân hóa' : 'Bật cá nhân hóa'"></span>
+                        </button>
+                        <span style="font-size:.8rem;" th:text="${currentUser.personalizationEnabled} ? '✅ Đang bật' : '❌ Đang tắt'"></span>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: chatbot}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

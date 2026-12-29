@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chi tiết người dùng')}"></head>
+<body>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/layout :: adminSidebar('/admin/users')}"></aside>
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <h1 class="admin-page-title">Chi tiết người dùng</h1>
+            <a href="/admin/users" class="btn btn-outline-dark btn-sm"><i class="fa fa-arrow-left"></i> Quay lại</a>
+        </div>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div style="display:grid;grid-template-columns:320px 1fr;gap:1.5rem;align-items:start;">
+            <!-- Profile Card -->
+            <div style="background:white;border:1px solid var(--gray-200);border-radius:16px;padding:1.5rem;text-align:center;">
+                <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#c9a84c,#a68730);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:#0a0a0a;margin:0 auto 1rem;font-family:'Playfair Display',serif;"
+                     th:text="${user.fullName != null and !user.fullName.isEmpty()} ? ${user.fullName.substring(0,1).toUpperCase()} : ${user.username.substring(0,1).toUpperCase()}"></div>
+                <h3 style="font-family:'Playfair Display',serif;margin-bottom:.25rem;" th:text="${user.fullName ?: user.username}"></h3>
+                <div style="font-size:.85rem;color:var(--gray-600);margin-bottom:.75rem;" th:text="'@' + ${user.username}"></div>
+                <span class="badge"
+                      th:classappend="${user.status.name() == 'ACTIVE'} ? 'badge-success' : 'badge-danger'"
+                      th:text="${user.status.name() == 'ACTIVE'} ? 'Hoạt động' : 'Bị khóa'"></span>
+                <span class="badge badge-info" style="margin-left:.4rem;"
+                      th:text="${user.role != null ? user.role.name : 'USER'}"></span>
+
+                <div style="margin-top:1.5rem;text-align:left;border-top:1px solid var(--gray-100);padding-top:1rem;">
+                    <div style="margin-bottom:.75rem;">
+                        <div style="font-size:.75rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;">Email</div>
+                        <div style="font-weight:500;" th:text="${user.email ?: '-'}"></div>
+                    </div>
+                    <div style="margin-bottom:.75rem;">
+                        <div style="font-size:.75rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;">Điện thoại</div>
+                        <div style="font-weight:500;" th:text="${user.phone ?: '-'}"></div>
+                    </div>
+                    <div style="margin-bottom:.75rem;">
+                        <div style="font-size:.75rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;">Giới tính</div>
+                        <div style="font-weight:500;" th:text="${user.gender != null ? user.gender : '-'}"></div>
+                    </div>
+                    <div style="margin-bottom:.75rem;">
+                        <div style="font-size:.75rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;">Ngày sinh</div>
+                        <div style="font-weight:500;" th:text="${user.dateOfBirth != null ? #temporals.format(user.dateOfBirth,'dd/MM/yyyy') : '-'}"></div>
+                    </div>
+                    <div>
+                        <div style="font-size:.75rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;">Ngày tạo</div>
+                        <div style="font-weight:500;" th:text="${user.createdAt != null ? #temporals.format(user.createdAt,'dd/MM/yyyy HH:mm') : '-'}"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top:1rem;display:flex;gap:.5rem;">
+                    <form th:action="@{/admin/users/{id}/toggle-status(id=${user.id})}" method="post" style="flex:1;">
+                        <button type="submit" class="btn btn-sm"
+                                th:classappend="${user.status.name() == 'ACTIVE'} ? 'btn-danger' : 'btn-success'"
+                                style="width:100%;"
+                                th:text="${user.status.name() == 'ACTIVE'} ? 'Khóa tài khoản' : 'Mở tài khoản'"></button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right column -->
+            <div style="display:flex;flex-direction:column;gap:1.5rem;">
+                <!-- Orders -->
+                <div style="background:white;border:1px solid var(--gray-200);border-radius:16px;padding:1.5rem;">
+                    <h3 style="font-family:'Playfair Display',serif;margin-bottom:1rem;font-size:1.1rem;">
+                        <i class="fa fa-shopping-bag" style="color:var(--gold);margin-right:.5rem;"></i>
+                        Lịch sử đơn hàng
+                        <span style="font-size:.8rem;color:var(--gray-500);font-family:'Inter',sans-serif;"
+                              th:text="'(' + ${orders.size()} + ' đơn)'"></span>
+                    </h3>
+                    <div th:if="${orders.isEmpty()}" style="color:var(--gray-500);text-align:center;padding:1rem;">
+                        Chưa có đơn hàng nào
+                    </div>
+                    <table th:unless="${orders.isEmpty()}" class="table" style="margin:0;">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Ngày đặt</th>
+                                <th>Trạng thái</th>
+                                <th>Tổng tiền</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="o : ${orders}">
+                                <td style="font-family:monospace;font-size:.85rem;" th:text="${o.orderCode}"></td>
+                                <td style="font-size:.8rem;" th:text="${o.placedAt != null ? #temporals.format(o.placedAt,'dd/MM/yyyy') : '-'}"></td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${o.orderStatus.name() == 'COMPLETED'} ? 'badge-success' : (${o.orderStatus.name() == 'CANCELLED'} ? 'badge-danger' : (${o.orderStatus.name() == 'PENDING'} ? 'badge-warning' : 'badge-info'))"
+                                          th:text="${o.orderStatus.getLabel()}"></span>
+                                </td>
+                                <td style="font-weight:600;color:var(--gold);"
+                                    th:text="${#numbers.formatDecimal(o.totalAmount,0,'COMMA',0,'POINT')} + ' VND'"></td>
+                                <td>
+                                    <a th:href="@{/admin/orders/{id}(id=${o.id})}" class="btn btn-sm btn-outline-dark">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Reviews -->
+                <div style="background:white;border:1px solid var(--gray-200);border-radius:16px;padding:1.5rem;">
+                    <h3 style="font-family:'Playfair Display',serif;margin-bottom:1rem;font-size:1.1rem;">
+                        <i class="fa fa-star" style="color:var(--gold);margin-right:.5rem;"></i>
+                        Đánh giá sản phẩm
+                        <span style="font-size:.8rem;color:var(--gray-500);font-family:'Inter',sans-serif;"
+                              th:text="'(' + ${reviews.size()} + ' đánh giá)'"></span>
+                    </h3>
+                    <div th:if="${reviews.isEmpty()}" style="color:var(--gray-500);text-align:center;padding:1rem;">
+                        Chưa có đánh giá nào
+                    </div>
+                    <div th:each="rv : ${reviews}" style="border-bottom:1px solid var(--gray-100);padding:.75rem 0;" th:unless="${reviews.isEmpty()}">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                            <div>
+                                <div style="font-weight:600;font-size:.9rem;">
+                                    <a th:href="@{/products/{slug}(slug=${rv.product.slug})}"
+                                       th:text="${rv.product.name}"
+                                       style="color:var(--gold);text-decoration:none;"></a>
+                                </div>
+                                <div style="color:var(--gold);margin:.2rem 0;font-size:.85rem;">
+                                    <span th:each="i : ${#numbers.sequence(1,5)}">
+                                        <i th:class="${i <= rv.rating} ? 'fa fa-star' : 'far fa-star'"></i>
+                                    </span>
+                                </div>
+                                <div th:if="${rv.content}" style="font-size:.8rem;color:var(--gray-600);" th:text="${rv.content}"></div>
+                            </div>
+                            <div style="text-align:right;">
+                                <span class="badge"
+                                      th:classappend="${rv.status.name() == 'APPROVED'} ? 'badge-success' : (${rv.status.name() == 'REJECTED'} ? 'badge-danger' : 'badge-warning')"
+                                      th:text="${rv.status.name() == 'APPROVED'} ? 'Đã duyệt' : (${rv.status.name() == 'REJECTED'} ? 'Từ chối' : 'Chờ duyệt')"></span>
+                                <div style="font-size:.75rem;color:var(--gray-500);margin-top:.25rem;"
+                                     th:text="${rv.createdAt != null ? #temporals.format(rv.createdAt,'dd/MM/yyyy') : ''}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/style.css}"/>
+</body></html>

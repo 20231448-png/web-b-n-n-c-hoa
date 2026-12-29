@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Thanh toán')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="main-content section">
+<div class="container" style="max-width:1060px;">
+
+  <!-- Breadcrumb -->
+  <div style="font-size:.85rem;color:var(--gray-600);margin-bottom:1.5rem;">
+    <a href="/" style="color:var(--gold);">Trang chủ</a> ›
+    <a href="/cart" style="color:var(--gold);">Giỏ hàng</a> ›
+    <span>Thanh toán</span>
+  </div>
+
+  <!-- Checkout Steps -->
+  <div style="display:flex;align-items:center;gap:0;margin-bottom:2.5rem;overflow-x:auto;">
+    <div style="display:flex;align-items:center;gap:.5rem;padding:.5rem 1rem;background:var(--gold);color:white;border-radius:99px;font-size:.85rem;font-weight:600;white-space:nowrap;">
+      <span style="width:22px;height:22px;background:rgba(255,255,255,.3);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;">1</span>
+      Giỏ hàng
+    </div>
+    <div style="flex:1;height:2px;background:var(--gold);min-width:30px;"></div>
+    <div style="display:flex;align-items:center;gap:.5rem;padding:.5rem 1rem;background:var(--gold);color:white;border-radius:99px;font-size:.85rem;font-weight:600;white-space:nowrap;">
+      <span style="width:22px;height:22px;background:rgba(255,255,255,.3);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;">2</span>
+      Thanh toán
+    </div>
+    <div style="flex:1;height:2px;background:var(--gray-200);min-width:30px;"></div>
+    <div style="display:flex;align-items:center;gap:.5rem;padding:.5rem 1rem;background:var(--gray-100);color:var(--gray-400);border-radius:99px;font-size:.85rem;font-weight:600;white-space:nowrap;">
+      <span style="width:22px;height:22px;background:var(--gray-300);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;">3</span>
+      Xác nhận
+    </div>
+  </div>
+
+  <div th:replace="~{fragments/layout :: alerts}"></div>
+
+  <form th:action="@{/checkout}" method="post" id="checkoutForm" onsubmit="return validateCheckout()">
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:2rem;align-items:start;">
+
+      <!-- ════ LEFT COLUMN ════ -->
+      <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+        <!-- SECTION 1: Địa chỉ giao hàng -->
+        <div style="background:white;border-radius:16px;border:1px solid var(--gray-200);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);">
+          <div style="background:linear-gradient(135deg,var(--gold),#b8975a);padding:1rem 1.5rem;display:flex;align-items:center;gap:.75rem;">
+            <span style="width:32px;height:32px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">1</span>
+            <h2 style="font-size:1rem;color:white;margin:0;">Địa chỉ giao hàng</h2>
+          </div>
+          <div style="padding:1.5rem;">
+
+            <!-- Địa chỉ đã lưu -->
+            <div th:if="${addresses != null and not #lists.isEmpty(addresses)}" style="margin-bottom:1.25rem;">
+              <div style="font-size:.85rem;color:var(--gray-600);margin-bottom:.75rem;font-weight:600;">
+                <i class="fa fa-map-marker-alt" style="color:var(--gold);margin-right:.4rem;"></i>Chọn từ địa chỉ đã lưu:
+              </div>
+              <div style="display:flex;flex-direction:column;gap:.5rem;">
+                <label th:each="addr,iter : ${addresses}"
+                       th:id="'addrCard-' + ${addr.id}"
+                       style="display:flex;align-items:flex-start;gap:.75rem;padding:1rem;border:2px solid var(--gray-200);border-radius:10px;cursor:pointer;transition:all .2s;"
+                       th:classappend="${addr.isDefault()} ? 'addr-selected' : ''"
+                       th:style="${addr.isDefault()} ? 'border-color:var(--gold);background:rgba(201,168,76,.05);' : ''">
+                  <input type="radio" name="savedAddr" th:value="${addr.id}"
+                         th:checked="${addr.isDefault()}"
+                         style="margin-top:.2rem;accent-color:var(--gold);"
+                         th:attr="data-id=${addr.id},data-name=${addr.recipientName},data-phone=${addr.phone},data-addr=${addr.fullAddress}"
+                         onchange="selectSavedAddressFromAttr(this)"/>
+                  <div style="flex:1;">
+                    <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                      <span style="font-weight:700;font-size:.9rem;" th:text="${addr.recipientName}"></span>
+                      <span style="font-size:.8rem;color:var(--gray-500);">|</span>
+                      <span style="font-size:.85rem;color:var(--gray-600);" th:text="${addr.phone}"></span>
+                      <span th:if="${addr.isDefault()}"
+                            style="font-size:.7rem;background:rgba(201,168,76,.15);color:var(--gold);padding:.15rem .5rem;border-radius:99px;font-weight:600;">Mặc định</span>
+                    </div>
+                    <div style="font-size:.82rem;color:var(--gray-600);margin-top:.25rem;" th:text="${addr.fullAddress}"></div>
+                  </div>
+                </label>
+              </div>
+              <div style="margin-top:.75rem;">
+                <button type="button" onclick="toggleNewAddr()" style="background:none;border:1px dashed var(--gold);color:var(--gold);padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;gap:.5rem;">
+                  <i class="fa fa-plus"></i> Dùng địa chỉ mới
+                </button>
+              </div>
+            </div>
+
+            <!-- Form nhập địa chỉ -->
+            <div id="newAddrForm" th:style="${addresses == null or #lists.isEmpty(addresses)} ? 'display:block' : 'display:none'">
+              <div th:if="${addresses != null and not #lists.isEmpty(addresses)}" style="border-top:1px solid var(--gray-100);padding-top:1rem;margin-bottom:1rem;">
+                <div style="font-size:.85rem;color:var(--gray-700);font-weight:700;margin-bottom:.75rem;">
+                  <i class="fa fa-edit" style="color:var(--gold);margin-right:.4rem;"></i>Nhập thông tin giao hàng mới:
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                <div class="form-group">
+                  <label class="form-label" style="font-weight:700;color:#1e293b;">
+                    <i class="fa fa-user" style="color:var(--gold);margin-right:.4rem;"></i>Họ tên người nhận <span style="color:var(--danger);">*</span>
+                  </label>
+                  <input type="text" class="form-control" id="recipientName" name="recipientName"
+                         style="border:1.5px solid #94a3b8;background:#f8fafc;"
+                         th:value="${currentUser.fullName}" placeholder="Nhập họ và tên đầy đủ"
+                         oninput="updateDeliveryConfirm()"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight:700;color:#1e293b;">
+                    <i class="fa fa-phone" style="color:var(--gold);margin-right:.4rem;"></i>Số điện thoại nhận hàng <span style="color:var(--danger);">*</span>
+                  </label>
+                  <input type="tel" class="form-control" id="recipientPhone" name="recipientPhone"
+                         style="border:1.5px solid #94a3b8;background:#f8fafc;"
+                         th:value="${currentUser.phone}" placeholder="VD: 0912345678"
+                         oninput="updateDeliveryConfirm()"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight:700;color:#1e293b;">Tỉnh / Thành phố</label>
+                  <input type="text" class="form-control" id="addrProvince" list="provinceSuggestions"
+                         style="border:1.5px solid #94a3b8;background:#f8fafc;"
+                         placeholder="VD: TP. Hồ Chí Minh, Hà Nội..."
+                         oninput="composeFullAddress()"/>
+                  <datalist id="provinceSuggestions">
+                    <option value="TP. Hồ Chí Minh"></option>
+                    <option value="Hà Nội"></option>
+                    <option value="Đà Nẵng"></option>
+                    <option value="Cần Thơ"></option>
+                    <option value="Hải Phòng"></option>
+                    <option value="Bình Dương"></option>
+                    <option value="Đồng Nai"></option>
+                  </datalist>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight:700;color:#1e293b;">Quận / Huyện</label>
+                  <input type="text" class="form-control" id="addrDistrict"
+                         style="border:1.5px solid #94a3b8;background:#f8fafc;"
+                         placeholder="VD: Quận 1, Quận Cầu Giấy..."
+                         oninput="composeFullAddress()"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight:700;color:#1e293b;">Phường / Xã</label>
+                  <input type="text" class="form-control" id="addrWard"
+                         style="border:1.5px solid #94a3b8;background:#f8fafc;"
+                         placeholder="VD: Phường Bến Nghé..."
+                         oninput="composeFullAddress()"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight:700;color:#1e293b;">Số nhà, tên đường</label>
+                  <input type="text" class="form-control" id="addrStreet"
+                         style="border:1.5px solid #94a3b8;background:#f8fafc;"
+                         placeholder="VD: 123 Nguyễn Huệ..."
+                         oninput="composeFullAddress()"/>
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label class="form-label" style="font-weight:700;color:#1e293b;">
+                    <i class="fa fa-map-marker-alt" style="color:var(--gold);margin-right:.4rem;"></i>Địa chỉ giao hàng đầy đủ <span style="color:var(--danger);">*</span>
+                  </label>
+                  <textarea class="form-control" id="shippingAddress" name="shippingAddress"
+                            style="border:1.5px solid #94a3b8;background:#f8fafc;"
+                            rows="2" placeholder="Tự động ghép từ các ô trên hoặc nhập trực tiếp địa chỉ đầy đủ..."
+                            oninput="updateDeliveryConfirm()"></textarea>
+                  <div style="font-size:.76rem;color:#64748b;margin-top:.3rem;">
+                    <i class="fa fa-info-circle"></i> Ví dụ: 123 Nguyễn Trãi, Phường 2, Quận 5, TP. Hồ Chí Minh
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Xác nhận vị trí giao hàng -->
+            <div id="deliveryConfirmBox" style="margin-top:1.1rem;padding:1rem 1.2rem;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;">
+              <div style="font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:#15803d;font-weight:800;margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem;">
+                <i class="fa fa-map-marked-alt"></i> Xác nhận vị trí & thông tin giao hàng
+              </div>
+              <div style="font-size:.88rem;color:#0f172a;line-height:1.6;">
+                <div><strong>Người nhận:</strong> <span id="confirmName">—</span> &nbsp;|&nbsp; <strong>SĐT:</strong> <span id="confirmPhone">—</span></div>
+                <div><strong>Giao đến:</strong> <span id="confirmAddress" style="color:#0369a1;font-weight:600;">Chưa nhập địa chỉ giao hàng</span></div>
+              </div>
+              <label style="display:flex;align-items:center;gap:.5rem;margin-top:.65rem;padding-top:.6rem;border-top:1px dashed #86efac;cursor:pointer;font-size:.82rem;color:#166534;font-weight:600;">
+                <input type="checkbox" id="confirmLocationCheck" checked style="accent-color:#16a34a;width:16px;height:16px;"/>
+                Tôi xác nhận vị trí giao hàng và số điện thoại nhận hàng ở trên là chính xác
+              </label>
+            </div>
+            <input type="hidden" name="addressId" id="addressId" value=""/>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Phương thức thanh toán -->
+        <div style="background:white;border-radius:16px;border:1px solid var(--gray-200);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);">
+          <div style="background:linear-gradient(135deg,var(--gold),#b8975a);padding:1rem 1.5rem;display:flex;align-items:center;gap:.75rem;">
+            <span style="width:32px;height:32px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">2</span>
+            <h2 style="font-size:1rem;color:white;margin:0;">Phương thức thanh toán</h2>
+          </div>
+          <div style="padding:1.5rem;display:flex;flex-direction:column;gap:.75rem;">
+            <label style="display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;border:2px solid var(--gold);border-radius:10px;cursor:pointer;background:rgba(201,168,76,.04);">
+              <input type="radio" name="paymentMethod" value="COD" checked style="accent-color:var(--gold);width:18px;height:18px;"/>
+              <div style="display:flex;align-items:center;gap:.75rem;flex:1;">
+                <span style="font-size:1.5rem;">💵</span>
+                <div>
+                  <div style="font-weight:700;font-size:.9rem;">Thanh toán khi nhận hàng (COD)</div>
+                  <div style="font-size:.8rem;color:var(--gray-500);margin-top:.2rem;">Thanh toán bằng tiền mặt khi nhận hàng. An toàn, không rủi ro.</div>
+                </div>
+              </div>
+              <span style="margin-left:auto;font-size:.75rem;background:#dcfce7;color:#16a34a;padding:.2rem .6rem;border-radius:99px;font-weight:600;">Miễn phí</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;border:2px solid var(--gray-200);border-radius:10px;cursor:pointer;opacity:.6;" title="Sắp ra mắt">
+              <input type="radio" name="paymentMethod" value="BANK_TRANSFER" disabled style="width:18px;height:18px;"/>
+              <div style="display:flex;align-items:center;gap:.75rem;flex:1;">
+                <span style="font-size:1.5rem;">🏦</span>
+                <div>
+                  <div style="font-weight:700;font-size:.9rem;">Chuyển khoản ngân hàng</div>
+                  <div style="font-size:.8rem;color:var(--gray-500);margin-top:.2rem;">Sắp ra mắt</div>
+                </div>
+              </div>
+              <span style="margin-left:auto;font-size:.75rem;background:#fef3c7;color:#92400e;padding:.2rem .6rem;border-radius:99px;font-weight:600;">Sắp có</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Ghi chú -->
+        <div style="background:white;border-radius:16px;border:1px solid var(--gray-200);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);">
+          <div style="background:linear-gradient(135deg,var(--gold),#b8975a);padding:1rem 1.5rem;display:flex;align-items:center;gap:.75rem;">
+            <span style="width:32px;height:32px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">3</span>
+            <h2 style="font-size:1rem;color:white;margin:0;">Ghi chú đơn hàng <span style="font-weight:400;font-size:.85rem;opacity:.85;">(tùy chọn)</span></h2>
+          </div>
+          <div style="padding:1.5rem;">
+            <textarea class="form-control" name="customerNote" rows="3"
+                      placeholder="Ví dụ: Giao giờ hành chính, để hàng trước cửa, gọi trước 30 phút..."></textarea>
+          </div>
+        </div>
+
+      </div>
+      <!-- ════ END LEFT ════ -->
+
+      <!-- ════ RIGHT: Order Summary ════ -->
+      <div style="position:sticky;top:calc(var(--header-h,80px) + 1rem);">
+        <div style="background:white;border-radius:16px;border:1px solid var(--gray-200);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08);">
+          <div style="background:linear-gradient(135deg,#1a1a2e,#2d2d44);padding:1.25rem 1.5rem;">
+            <h2 style="color:white;font-size:1rem;margin:0;display:flex;align-items:center;gap:.5rem;">
+              <i class="fa fa-shopping-bag" style="color:var(--gold);"></i> Đơn hàng của bạn
+            </h2>
+          </div>
+
+          <!-- Items -->
+          <div style="padding:1rem 1.5rem;max-height:300px;overflow-y:auto;border-bottom:1px solid var(--gray-100);">
+            <div th:each="item : ${cart.items}"
+                 style="display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--gray-50);">
+              <div style="position:relative;width:52px;height:62px;border-radius:8px;overflow:hidden;flex-shrink:0;border:1px solid var(--gray-100);">
+                <img th:src="${item.product.primaryImageUrl}" style="width:100%;height:100%;object-fit:cover;"
+                     onerror="this.src='/images/placeholder-perfume.jpg'"/>
+                <span style="position:absolute;top:-2px;right:-2px;background:var(--gold);color:white;font-size:.65rem;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;" th:text="${item.quantity}"></span>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" th:text="${item.product.name}"></div>
+                <div style="font-size:.75rem;color:var(--gray-500);" th:text="${item.product.brand?.name}"></div>
+              </div>
+              <div style="font-size:.85rem;font-weight:700;color:var(--gold);white-space:nowrap;"
+                   th:text="${#numbers.formatDecimal(item.lineTotal,0,'COMMA',0,'POINT') + 'đ'}"></div>
+            </div>
+          </div>
+
+          <!-- Coupon -->
+          <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--gray-100);">
+            <div style="font-size:.85rem;font-weight:600;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem;">
+              <i class="fa fa-tag" style="color:var(--gold);"></i> Mã giảm giá
+            </div>
+            <div style="display:flex;gap:.5rem;">
+              <input type="text" id="couponInput" name="couponCode" placeholder="Nhập mã giảm giá"
+                     style="flex:1;padding:.5rem .75rem;border:1.5px solid var(--gray-200);border-radius:8px;font-size:.85rem;outline:none;transition:border-color .2s;"
+                     onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--gray-200)'"/>
+              <button type="button" onclick="applyCoupon()"
+                      style="padding:.5rem 1rem;background:var(--gold);color:white;border:none;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;white-space:nowrap;">
+                Áp dụng
+              </button>
+            </div>
+            <div id="couponMsg" style="font-size:.8rem;margin-top:.4rem;display:none;"></div>
+          </div>
+
+          <!-- Totals -->
+          <div style="padding:1.25rem 1.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:.4rem 0;font-size:.875rem;">
+              <span style="color:var(--gray-600);">Tạm tính</span>
+              <span th:text="${#numbers.formatDecimal(subtotal,0,'COMMA',0,'POINT') + ' VND'}"></span>
+            </div>
+            <div id="discountRow" style="display:none;justify-content:space-between;align-items:center;padding:.4rem 0;font-size:.875rem;color:#16a34a;">
+              <span><i class="fa fa-tag"></i> Giảm giá (<span id="discountCode"></span>)</span>
+              <span id="discountAmount" style="font-weight:700;"></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:.4rem 0;font-size:.875rem;">
+              <span style="color:var(--gray-600);">Phí vận chuyển</span>
+              <span style="color:#16a34a;font-weight:600;" th:text="${shippingFee == 0} ? 'Miễn phí' : ${#numbers.formatDecimal(shippingFee,0,'COMMA',0,'POINT') + ' VND'}"></span>
+            </div>
+            <div style="border-top:2px solid var(--gray-100);margin-top:.75rem;padding-top:.75rem;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:1rem;font-weight:700;">Tổng cộng</span>
+              <span id="totalDisplay" style="font-size:1.3rem;font-weight:800;color:var(--gold);font-family:var(--font-serif);"
+                    th:text="${#numbers.formatDecimal(total,0,'COMMA',0,'POINT') + ' VND'}"></span>
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <div style="padding:0 1.5rem 1.5rem;">
+            <button type="submit" class="btn btn-primary w-full" style="padding:1rem;font-size:1rem;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:.5rem;">
+              <i class="fa fa-shield-alt"></i> Đặt hàng & Thanh toán
+            </button>
+            <div style="text-align:center;margin-top:.75rem;font-size:.78rem;color:var(--gray-500);">
+              <i class="fa fa-lock" style="color:var(--gold);"></i>
+              Thông tin được bảo mật tuyệt đối
+            </div>
+            <div style="display:flex;justify-content:center;gap:1rem;margin-top:.75rem;">
+              <i class="fa fa-shield-alt" style="font-size:1.5rem;color:var(--gray-300);" title="Bảo mật SSL"></i>
+              <i class="fa fa-award" style="font-size:1.5rem;color:var(--gray-300);" title="Hàng chính hãng"></i>
+              <i class="fa fa-undo" style="font-size:1.5rem;color:var(--gray-300);" title="Đổi trả dễ dàng"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Note -->
+        <div style="margin-top:1rem;padding:1rem;background:rgba(201,168,76,.08);border-radius:10px;border:1px solid rgba(201,168,76,.2);">
+          <div style="font-size:.8rem;color:var(--gray-600);line-height:1.6;">
+            <i class="fa fa-info-circle" style="color:var(--gold);margin-right:.4rem;"></i>
+            <strong>Lưu ý:</strong> Đơn hàng sẽ được xác nhận trong vòng 24 giờ. Thời gian giao hàng 2-5 ngày làm việc.
+          </div>
+        </div>
+      </div>
+      <!-- ════ END RIGHT ════ -->
+
+    </div>
+  </form>
+</div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+const subtotalVal = [[${subtotal}]];
+
+function updateDeliveryConfirm() {
+  const name = document.getElementById('recipientName')?.value?.trim() || '—';
+  const phone = document.getElementById('recipientPhone')?.value?.trim() || '—';
+  const addr = document.getElementById('shippingAddress')?.value?.trim() || 'Chưa nhập địa chỉ giao hàng';
+  document.getElementById('confirmName').textContent = name;
+  document.getElementById('confirmPhone').textContent = phone;
+  document.getElementById('confirmAddress').textContent = addr;
+}
+
+function composeFullAddress() {
+  const parts = [
+    document.getElementById('addrStreet')?.value?.trim(),
+    document.getElementById('addrWard')?.value?.trim(),
+    document.getElementById('addrDistrict')?.value?.trim(),
+    document.getElementById('addrProvince')?.value?.trim()
+  ].filter(Boolean);
+  if (parts.length > 0) {
+    document.getElementById('shippingAddress').value = parts.join(', ');
+  }
+  updateDeliveryConfirm();
+}
+
+function selectSavedAddressFromAttr(input) {
+  const id = input.getAttribute('data-id');
+  const name = input.getAttribute('data-name');
+  const phone = input.getAttribute('data-phone');
+  const addr = input.getAttribute('data-addr');
+  selectSavedAddress(id, name, phone, addr);
+}
+
+function selectSavedAddress(id, name, phone, addr) {
+  document.getElementById('addressId').value = id;
+  document.getElementById('recipientName').value = name;
+  document.getElementById('recipientPhone').value = phone;
+  document.getElementById('shippingAddress').value = addr;
+  // Visual highlight
+  document.querySelectorAll('[name="savedAddr"]').forEach(r => {
+    const lbl = r.closest('label');
+    if (lbl) { lbl.style.borderColor = 'var(--gray-200)'; lbl.style.background = ''; }
+  });
+  const curLbl = document.querySelector('input[name="savedAddr"][value="' + id + '"]')?.closest('label');
+  if (curLbl) { curLbl.style.borderColor = 'var(--gold)'; curLbl.style.background = 'rgba(201,168,76,.05)'; }
+  // Hide new addr form
+  document.getElementById('newAddrForm').style.display = 'none';
+  updateDeliveryConfirm();
+}
+
+function toggleNewAddr() {
+  const f = document.getElementById('newAddrForm');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  if (f.style.display === 'block') {
+    // Deselect saved address
+    document.getElementById('addressId').value = '';
+    document.querySelectorAll('[name="savedAddr"]').forEach(r => r.checked = false);
+    document.querySelectorAll('[name="savedAddr"]').forEach(r => {
+      const lbl = r.closest('label');
+      if (lbl) { lbl.style.borderColor = 'var(--gray-200)'; lbl.style.background = ''; }
+    });
+    document.getElementById('shippingAddress').value = '';
+    updateDeliveryConfirm();
+  }
+}
+
+function applyCoupon() {
+  const code = document.getElementById('couponInput').value.trim();
+  const msg = document.getElementById('couponMsg');
+  if (!code) { msg.style.display = 'block'; msg.style.color = 'var(--danger)'; msg.textContent = 'Vui lòng nhập mã giảm giá'; return; }
+  fetch('/cart/coupon', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'code=' + encodeURIComponent(code) + '&subtotal=' + subtotalVal + '&_csrf=' + getCsrf()
+  }).then(r => r.json()).then(data => {
+    msg.style.display = 'block';
+    if (data.valid) {
+      msg.style.color = '#16a34a';
+      msg.innerHTML = '<i class="fa fa-check"></i> ' + data.message;
+      // Show discount row
+      document.getElementById('discountRow').style.display = 'flex';
+      document.getElementById('discountCode').textContent = code.toUpperCase();
+      const disc = parseFloat(data.discount);
+      document.getElementById('discountAmount').textContent = '-' + disc.toLocaleString('vi-VN') + ' VND';
+      // Update total
+      const ship = [[${shippingFee}]];
+      const newTotal = subtotalVal - disc + ship;
+      document.getElementById('totalDisplay').textContent = newTotal.toLocaleString('vi-VN') + ' VND';
+    } else {
+      msg.style.color = 'var(--danger)';
+      msg.innerHTML = '<i class="fa fa-times"></i> ' + data.message;
+      document.getElementById('discountRow').style.display = 'none';
+    }
+  }).catch(() => { msg.style.display = 'block'; msg.style.color = 'var(--danger)'; msg.textContent = 'Lỗi kết nối, thử lại sau.'; });
+}
+
+function getCsrf() {
+  const m = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : (document.querySelector('[name="_csrf"]')?.value || '');
+}
+
+function validateCheckout() {
+  const name = document.getElementById('recipientName')?.value?.trim();
+  const phone = document.getElementById('recipientPhone')?.value?.trim();
+  const addr = document.getElementById('shippingAddress')?.value?.trim();
+  const addrId = document.getElementById('addressId')?.value;
+  const confirmed = document.getElementById('confirmLocationCheck')?.checked;
+
+  if (!addrId && !name) { alert('Vui lòng nhập họ tên người nhận'); return false; }
+  if (!addrId && !phone) { alert('Vui lòng nhập số điện thoại nhận hàng'); return false; }
+  if (!addrId && !addr) { alert('Vui lòng nhập đầy đủ địa chỉ giao hàng'); return false; }
+  if (!addrId && phone && !/^(0[3-9]\d{8})$/.test(phone)) {
+    alert('Số điện thoại không hợp lệ (định dạng: 0xxxxxxxxx)'); return false;
+  }
+  if (!confirmed) {
+    alert('Vui lòng tích xác nhận vị trí và thông tin giao hàng trước khi đặt hàng');
+    return false;
+  }
+  return true;
+}
+
+// Auto-select default address on load
+document.addEventListener('DOMContentLoaded', () => {
+  const defRadio = document.querySelector('input[name="savedAddr"]:checked');
+  if (defRadio) {
+    selectSavedAddressFromAttr(defRadio);
+    const lbl = defRadio.closest('label');
+    if (lbl) { lbl.style.borderColor = 'var(--gold)'; lbl.style.background = 'rgba(201,168,76,.05)'; }
+  } else {
+    updateDeliveryConfirm();
+  }
+});
+</script>
+</body>
+</html>

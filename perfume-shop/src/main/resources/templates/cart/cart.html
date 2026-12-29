@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Gio hang')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<main class="main-content section">
+    <div class="container">
+        <h1 style="font-size:1.8rem;margin-bottom:.5rem;">Giỏ hàng</h1>
+        <p style="color:var(--gray-600);margin-bottom:2rem;" th:text="${cartCount} + ' sản phẩm'"></p>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div th:if="${cart.items.isEmpty()}" class="empty-state">
+            <i class="fa fa-shopping-cart"></i>
+            <h3>Giỏ hàng của bạn đang trống</h3>
+            <p>Hãy thêm sản phẩm yêu thích vào giỏ hàng!</p>
+            <a href="/products" class="btn btn-primary btn-lg">
+                <i class="fa fa-shopping-bag"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+
+        <div th:unless="${cart.items.isEmpty()}" class="cart-layout">
+            <!-- Items -->
+            <div>
+                <div class="cart-table">
+                    <div class="cart-table-header">
+                        <span>Sản phẩm</span><span>Giá</span><span>Số lượng</span><span>Tổng</span><span></span>
+                    </div>
+                    <div th:each="item : ${cart.items}" class="cart-item">
+                        <!-- Product -->
+                        <div class="cart-item-product">
+                            <div class="cart-item-img">
+                                <a th:href="@{/products/{slug}(slug=${item.product.slug})}">
+                                    <img th:src="${item.product.primaryImageUrl}"
+                                         th:alt="${item.product.name}"
+                                         onerror="this.src='/images/placeholder-perfume.jpg'"/>
+                                </a>
+                            </div>
+                            <div>
+                                <div class="cart-item-brand" th:text="${item.product.brand?.name}"></div>
+                                <a th:href="@{/products/{slug}(slug=${item.product.slug})}"
+                                   class="cart-item-name" th:text="${item.product.name}"></a>
+                                <div style="font-size:.75rem;color:var(--gray-600);"
+                                     th:if="${item.product.volumeMl != null}"
+                                     th:text="${item.product.volumeMl} + 'ml'"></div>
+                            </div>
+                        </div>
+                        <!-- Price -->
+                        <div style="font-weight:600;"
+                             th:text="${#numbers.formatDecimal(item.product.effectivePrice,0,'COMMA',0,'POINT') + 'đ'}"></div>
+                        <!-- Qty -->
+                        <div>
+                            <form th:action="@{/cart/update}" method="post" class="qty-control">
+                                <input type="hidden" name="itemId" th:value="${item.id}"/>
+                                <button type="submit" name="quantity" th:value="${item.quantity - 1}" class="qty-btn">−</button>
+                                <input type="number" name="quantity" th:value="${item.quantity}"
+                                       min="1" th:max="${item.product.stockQuantity}"
+                                       onchange="this.form.submit()" style="width:48px;text-align:center;border:1px solid var(--gray-200);border-radius:4px;padding:.3rem;"/>
+                                <button type="submit" name="quantity" th:value="${item.quantity + 1}" class="qty-btn">+</button>
+                            </form>
+                        </div>
+                        <!-- Line total -->
+                        <div style="font-weight:700;color:var(--gold);"
+                             th:text="${#numbers.formatDecimal(item.lineTotal, 0, 'COMMA', 0, 'POINT') + 'đ'}"></div>
+                        <!-- Remove -->
+                        <form th:action="@{/cart/remove}" method="post">
+                            <input type="hidden" name="itemId" th:value="${item.id}"/>
+                            <button type="submit" class="btn-remove" title="Xóa">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <!-- AI Recs -->
+                <div th:if="${recommendations != null and !recommendations.isEmpty()}" style="margin-top:2rem;">
+                    <h3 style="font-size:1rem;margin-bottom:1rem;">Có thể bạn thích</h3>
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;">
+                        <div th:each="rec : ${recommendations}" class="product-card" style="font-size:.85rem;">
+                            <div class="product-card-img" style="aspect-ratio:1;">
+                                <a th:href="@{/products/{slug}(slug=${rec.slug})}">
+                                    <img th:src="${rec.imageUrl}" th:alt="${rec.name}"
+                                         onerror="this.src='/images/placeholder-perfume.jpg'"/>
+                                </a>
+                            </div>
+                            <div style="padding:.75rem;">
+                                <div style="font-size:.7rem;color:var(--gold);font-weight:600;" th:text="${rec.brandName}"></div>
+                                <a th:href="@{/products/{slug}(slug=${rec.slug})}" style="font-size:.85rem;font-weight:600;" th:text="${rec.name}"></a>
+                                <div style="color:var(--gold);font-weight:700;font-size:.9rem;margin-top:.3rem;"
+                                     th:text="${#numbers.formatDecimal(rec.effectivePrice,0,'COMMA',0,'POINT') + 'đ'}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="cart-summary">
+                <h2 class="summary-title">Tóm tắt đơn hàng</h2>
+
+                <div class="summary-row">
+                    <span>Tạm tính</span>
+                    <span th:text="${#numbers.formatDecimal(subtotal, 0, 'COMMA', 0, 'POINT') + ' VND'}"></span>
+                </div>
+                <div class="summary-row" id="discountRow" style="display:none;">
+                    <span style="color:var(--success);">Giảm giá</span>
+                    <span style="color:var(--success);" id="discountAmount">-0 VND</span>
+                </div>
+                <div class="summary-row">
+                    <span>Phí vận chuyển</span>
+                    <span th:text="${subtotal >= 500000} ? 'Miễn phí' : '30.000 VND'"></span>
+                </div>
+
+                <!-- Coupon -->
+                <div class="coupon-input">
+                    <input type="text" id="couponInput" placeholder="Nhập mã giảm giá" maxlength="30"/>
+                    <button class="btn btn-dark btn-sm" onclick="applyCoupon()">Áp dụng</button>
+                </div>
+                <div id="couponMsg" style="font-size:.8rem;margin-bottom:.75rem;"></div>
+                <input type="hidden" id="appliedCoupon" value=""/>
+
+                <div class="summary-total">
+                    <span class="summary-total-label">Tổng cộng</span>
+                    <span class="summary-total-amount" id="totalAmount"
+                          th:text="${#numbers.formatDecimal(subtotal >= 500000 ? subtotal : subtotal + 30000, 0, 'COMMA', 0, 'POINT') + ' VND'}"></span>
+                </div>
+
+                <a href="/checkout" class="btn btn-primary w-full btn-lg" style="margin-top:.75rem;text-align:center;">
+                    <i class="fa fa-lock"></i> Tiến hành thanh toán
+                </a>
+                <a href="/products" class="btn btn-dark w-full" style="margin-top:.75rem;text-align:center;">
+                    <i class="fa fa-arrow-left"></i> Tiếp tục mua sắm
+                </a>
+
+                <div style="display:flex;flex-direction:column;gap:.4rem;margin-top:1rem;font-size:.8rem;color:var(--gray-600);">
+                    <div><i class="fa fa-shield-alt text-gold"></i> Thanh toán an toàn & bảo mật</div>
+                    <div><i class="fa fa-undo text-gold"></i> Đổi trả miễn phí trong 30 ngày</div>
+                    <div><i class="fa fa-truck text-gold"></i> Miễn phí ship đơn từ 500.000đ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: chatbot}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:attr="data-subtotal=${subtotal}" id="cartData" style="display:none"></script>
+<script>
+const subtotal = parseFloat(document.getElementById('cartData').dataset.subtotal || 0);
+const FREE_SHIP = 500000;
+
+async function applyCoupon() {
+    const code = document.getElementById('couponInput').value.trim();
+    if (!code) return;
+    const res = await fetch(`/cart/coupon?code=${encodeURIComponent(code)}&subtotal=${subtotal}`, {method:'POST'});
+    const data = await res.json();
+    const msg = document.getElementById('couponMsg');
+    if (data.valid) {
+        msg.style.color = 'var(--success)';
+        msg.textContent = data.message;
+        document.getElementById('appliedCoupon').value = code;
+        document.getElementById('discountRow').style.display = 'flex';
+        document.getElementById('discountAmount').textContent = '-' + Number(data.discount).toLocaleString('vi-VN') + ' VND';
+        const newTotal = subtotal - data.discount + (subtotal >= FREE_SHIP ? 0 : 30000);
+        document.getElementById('totalAmount').textContent = newTotal.toLocaleString('vi-VN') + ' VND';
+    } else {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = data.message;
+    }
+}
+</script>
+</body>
+</html>

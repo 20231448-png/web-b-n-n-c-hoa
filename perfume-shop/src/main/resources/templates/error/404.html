@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Khong tim thay trang')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<main class="main-content" style="min-height:60vh;display:flex;align-items:center;justify-content:center;">
+    <div style="text-align:center;padding:4rem 2rem;">
+        <div style="font-size:6rem;line-height:1;margin-bottom:1rem;opacity:.15;font-family:'Playfair Display',serif;">404</div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--dark);margin-bottom:1rem;">
+            Trang không tồn tại
+        </h1>
+        <p style="color:var(--text-muted);margin-bottom:2rem;max-width:400px;margin-left:auto;margin-right:auto;">
+            Trang bạn tìm kiếm có thể đã bị xóa, đổi tên hoặc tạm thời không truy cập được.
+        </p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+            <a href="/" class="btn btn-primary">
+                <i class="fa fa-home"></i> Về trang chủ
+            </a>
+            <a href="/products" class="btn btn-outline">
+                <i class="fa fa-shopping-bag"></i> Xem sản phẩm
+            </a>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

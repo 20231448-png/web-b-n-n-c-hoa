@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('So sánh sản phẩm')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<main class="main-content section">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <div style="font-size:.875rem;color:var(--gray-600);margin-bottom:1.5rem;">
+            <a href="/" style="color:var(--gold);">Trang chủ</a>
+            <span style="margin:0 .5rem;">›</span>
+            <span>So sánh sản phẩm</span>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem;">
+            <h1 style="font-size:1.75rem;font-family:'Playfair Display',serif;">⚖ So sánh nước hoa</h1>
+            <div style="display:flex;gap:.75rem;">
+                <a href="/products" class="btn btn-dark btn-sm">
+                    <i class="fa fa-plus"></i> Thêm sản phẩm
+                </a>
+                <a href="/compare/clear" class="btn btn-sm"
+                   style="background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;"
+                   onclick="return confirm('Xóa toàn bộ danh sách so sánh?')">
+                    <i class="fa fa-trash"></i> Xóa tất cả
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash messages -->
+        <div th:if="${compareError}"
+             style="background:#fee2e2;border:1px solid #fca5a5;color:#dc2626;padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;"
+             th:text="${compareError}"></div>
+        <div th:if="${compareSuccess}"
+             style="background:#dcfce7;border:1px solid #86efac;color:#16a34a;padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;"
+             th:text="${compareSuccess}"></div>
+        <div th:if="${compareInfo}"
+             style="background:#dbeafe;border:1px solid #93c5fd;color:#2563eb;padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;"
+             th:text="${compareInfo}"></div>
+
+        <!-- Empty state -->
+        <div th:if="${compareProducts.isEmpty()}"
+             style="text-align:center;padding:5rem 2rem;background:#fafaf8;border-radius:16px;border:2px dashed #e8e0d0;">
+            <i class="fa fa-balance-scale" style="font-size:4rem;color:var(--gold);margin-bottom:1.25rem;display:block;"></i>
+            <h3 style="font-size:1.5rem;font-family:'Playfair Display',serif;margin-bottom:.75rem;">Chưa có sản phẩm để so sánh</h3>
+            <p style="color:var(--gray-600);margin-bottom:1.75rem;max-width:400px;margin-left:auto;margin-right:auto;">
+                Thêm sản phẩm vào danh sách so sánh để xem sự khác biệt giữa các loại nước hoa.
+                Bạn có thể so sánh tối đa 4 sản phẩm cùng lúc.
+            </p>
+            <a href="/products" class="btn btn-primary" style="padding:.75rem 2rem;">
+                <i class="fa fa-search" style="margin-right:.5rem;"></i> Khám phá sản phẩm
+            </a>
+        </div>
+
+        <!-- Compare table -->
+        <div th:unless="${compareProducts.isEmpty()}" style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:separate;border-spacing:0;min-width:600px;border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.08);">
+                <!-- Product header row -->
+                <thead>
+                <tr style="background:var(--black);color:var(--white);">
+                    <th style="padding:1.25rem 1rem;text-align:left;width:150px;min-width:140px;
+                                font-family:'Playfair Display',serif;font-size:.95rem;font-weight:500;">
+                        Thuộc tính
+                    </th>
+                    <th th:each="p : ${compareProducts}"
+                        style="padding:1.25rem 1rem;text-align:center;min-width:200px;border-left:1px solid #333;vertical-align:bottom;">
+                        <div style="margin-bottom:.85rem;">
+                            <a th:href="@{/products/{slug}(slug=${p.slug})}">
+                                <img th:src="${p.primaryImageUrl}"
+                                     th:alt="${p.name}"
+                                     onerror="this.src='/images/placeholder-perfume.jpg'"
+                                     style="width:110px;height:110px;object-fit:cover;border-radius:8px;
+                                            margin:0 auto;display:block;border:2px solid #333;"/>
+                            </a>
+                        </div>
+                        <a th:href="@{/products/{slug}(slug=${p.slug})}"
+                           th:text="${p.name}"
+                           style="color:var(--gold);font-family:'Playfair Display',serif;font-size:.95rem;
+                                  text-decoration:none;display:block;line-height:1.3;"></a>
+                        <div th:text="${p.brand?.name}"
+                             style="font-size:.8rem;color:#bbb;margin-top:.3rem;"></div>
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Giá -->
+                <tr style="background:#fafaf8;">
+                    <td style="padding:.9rem 1rem;font-weight:600;color:var(--black);border-bottom:1px solid #ede8df;">
+                        <i class="fa fa-tag" style="color:var(--gold);margin-right:.5rem;"></i>Giá bán
+                    </td>
+                    <td th:each="p : ${compareProducts}"
+                        style="padding:.9rem 1rem;text-align:center;border-left:1px solid #ede8df;border-bottom:1px solid #ede8df;">
+                        <div th:if="${p.salePrice != null and p.salePrice > 0}">
+                            <div th:text="${#numbers.formatDecimal(p.salePrice,0,'COMMA',0,'POINT') + ' VNĐ'}"
+                                 style="color:var(--danger);font-weight:700;font-size:1.05rem;"></div>
+                            <div th:text="${#numbers.formatDecimal(p.price,0,'COMMA',0,'POINT') + ' VNĐ'}"
+                                 style="text-decoration:line-through;color:var(--gray-500);font-size:.82rem;margin-top:.2rem;"></div>
+                        </div>
+                        <div th:unless="${p.salePrice != null and p.salePrice > 0}"
+                             th:text="${#numbers.formatDecimal(p.price,0,'COMMA',0,'POINT') + ' VNĐ'}"
+                             style="color:var(--gold);font-weight:700;font-size:1.05rem;"></div>
+                    </td>
+                </tr>
+                <!-- Thương hiệu -->
+                <tr>
+                    <td style="padding:.9rem 1rem;font-weight:600;color:var(--black);border-bottom:1px solid #ede8df;">
+                        <i class="fa fa-award" style="color:var(--gold);margin-right:.5rem;"></i>Thương hiệu
+                    </td>
+                    <td th:each="p : ${compareProducts}"
+                        style="padding:.9rem 1rem;text-align:center;border-left:1px solid #ede8df;border-bottom:1px solid #ede8df;"
+                        th:text="${p.brand?.name ?: '—'}"></td>
+                </tr>
+                <!-- Danh mục -->
+                <tr style="background:#fafaf8;">
+                    <td style="padding:.9rem 1rem;font-weight:600;color:var(--black);border-bottom:1px solid #ede8df;">
+                        <i class="fa fa-folder-open" style="color:var(--gold);margin-right:.5rem;"></i>Danh mục
+                    </td>
+                    <td th:each="p : ${compareProducts}"
+                        style="padding:.9rem 1rem;text-align:center;border-left:1px solid #ede8df;border-bottom:1px solid #ede8df;"
+                        th:text="${p.category?.name ?: '—'}"></td>
+                </tr>
+                <!-- Dung tích -->
+                <tr>
+                    <td style="padding:.9rem 1rem;font-weight:600;color:var(--black);border-bottom:1px solid #ede8df;">
+                        <i class="fa fa-flask" style="color:var(--gold);margin-right:.5rem;"></i>Dung tích
+                    </td>
+                    <td th:each="p : ${compareProducts}"
+                        style="padding:.9rem 1rem;text-align:center;border-left:1px solid #ede8df;border-bottom:1px solid #ede8df;"
+                        th:text="${p.volumeMl != null ? (p.volumeMl + ' ml') : '—'}"></td>
+                </tr>
+                <!-- Nhóm hương -->
+                <tr style="background:#fafaf8;">
+                    <td style="padding:.9rem 1rem;font-weight:600;color:var(--black);border-bottom:1px solid #ede8df;">
+                        <i class="fa fa-wind" style="color:var(--gold);margin-right:.5rem;"></i>Nhóm hương
+                    </td>
+                    <td th:each="p : ${compareProducts}"
+                        style="padding:.9rem 1rem;text-align:center;border-left:1px solid #ede8df;border-bottom:1px solid #ede8df;">
+                        <span th:if="${p.scentFamily}"
+                              th:text="${p.scentFamily}"
+                              style="display:inline-block;padding:.25rem .7rem;background:#fef3c7;color:#92400e;
+                                     border-radius:20px;font-size:.82rem;"></span>
+                        <span th:unless="${p.scentFamily}">—</span>
+                    </td>
+                </tr>
+                <!-- Giới tính -->
+                <tr>
+                    <td style="padding:.9rem 1rem;font-weight:600;color:var(--black);border-bottom:1px solid #ede8df;">
+                        <i class="fa fa-venus-mars" style="color:var(--gold);margin-right:.5rem;"></i>Giới tính
+                    </td>
+                    <td th:each="p : ${compareProducts}"
+                        style="padding:.9rem 1rem;text-align:center;border-left:1px solid #ede8df;border-bottom:1px solid #ede8df;">
+                        <span th:if="${p.targetGroup != null and p.targetGroup.name() == 'MEN'}"
+                              style="background:#dbeafe;color:#1d4ed8;padding:.25rem .7rem;border-radius:20px;font-size:.82rem;">♂ Nam</span>
+                        <span th:if="${p.targetGroup != null and p.targetGroup.name() == 'WOMEN'}"
+                              style="background:#fce7f3;color:#be185d;padding:.25rem .7rem;border-radius:20px;font-size:.82rem;">♀ Nữ</span>
+                        <span th:if="${p.targetGroup != null and p.targetGroup.name() == 'UNISEX'}"
+                              style="background:#ede9fe;color:#6d28d9;padding:.25rem .7rem;border-radius:20px;font-size:.82rem;">⚥ Unisex</span>
+                        <span th:if="${p.targetGroup == null}">—</span>
+                    </td>
+                </tr>
+                <!-- Tình trạng kho -->
+                <tr style="background:#fafaf8;">
+                    <td style="padding:.9rem 1rem;font-weight:600;color:var(--black);border-bottom:1px solid #ede8df;">
+                        <i class="fa fa-boxes" style="color:var(--gold);margin-right:.5rem;"></i>Tình trạng
+                    </td>
+                    <td th:each="p : ${compareProducts}"
+                        style="padding:.9rem 1rem;text-align:center;border-left:1px solid #ede8df;border-bottom:1px solid #ede8df;">
+                        <span th:if="${p.stockQuantity > 0}" style="color:#16a34a;font-weight:600;">
+                            <i class="fa fa-check-circle"></i> Còn hàng
+                            <small th:text="'(' + ${p.stockQuantity} + ')'"></small>
+                        </span>
+                        <span th:unless="${p.stockQuantity > 0}" style="color:var(--danger);font-weight:600;">
+                            <i class="fa fa-times-circle"></i> Hết hàng
+                        </span>
+                    </td>
+                </tr>
+                <!-- Mô tả -->
+                <tr>
+                    <td style="padding:.9rem 1rem;font-weight:600;color:var(--black);border-bottom:1px solid #ede8df;vertical-align:top;">
+                        <i class="fa fa-align-left" style="color:var(--gold);margin-right:.5rem;"></i>Mô tả
+                    </td>
+                    <td th:each="p : ${compareProducts}"
+                        style="padding:.9rem 1rem;text-align:left;border-left:1px solid #ede8df;border-bottom:1px solid #ede8df;
+                               font-size:.86rem;color:var(--gray-700);line-height:1.6;vertical-align:top;">
+                        <span th:if="${p.description}"
+                              th:text="${#strings.length(p.description) > 200 ? #strings.substring(p.description,0,200) + '…' : p.description}"></span>
+                        <span th:unless="${p.description}">—</span>
+                    </td>
+                </tr>
+                <!-- Action row -->
+                <tr style="background:var(--black);">
+                    <td style="padding:1rem;border:none;"></td>
+                    <td th:each="p : ${compareProducts}"
+                        style="padding:1rem;text-align:center;border-left:1px solid #333;">
+                        <form th:if="${p.stockQuantity > 0}" th:action="@{/cart/add}" method="post"
+                              style="margin-bottom:.6rem;">
+                            <input type="hidden" name="productId" th:value="${p.id}"/>
+                            <input type="hidden" name="quantity" value="1"/>
+                            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">
+                                <i class="fa fa-cart-plus"></i> Thêm vào giỏ
+                            </button>
+                        </form>
+                        <div th:unless="${p.stockQuantity > 0}"
+                             style="background:#fee2e2;color:#dc2626;padding:.4rem;border-radius:6px;
+                                    font-size:.82rem;margin-bottom:.6rem;">Hết hàng</div>
+                        <a th:href="@{/compare/remove(productId=${p.id})}"
+                           style="font-size:.78rem;color:#aaa;display:block;"
+                           onclick="return confirm('Xóa sản phẩm này khỏi so sánh?')">
+                            <i class="fa fa-times"></i> Xóa khỏi so sánh
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Add more hint -->
+        <div th:if="${compareProducts.size() < 4 and !compareProducts.isEmpty()}"
+             style="margin-top:1.25rem;padding:1rem 1.25rem;background:#fefce8;border:1px solid #fde68a;
+                    border-radius:8px;text-align:center;color:#78350f;">
+            <i class="fa fa-lightbulb" style="color:#d97706;margin-right:.5rem;"></i>
+            Đang so sánh <strong th:text="${compareProducts.size()}"></strong> sản phẩm.
+            Có thể thêm tối đa <strong th:text="${4 - compareProducts.size()}"></strong> sản phẩm nữa —
+            <a href="/products" style="color:#92400e;font-weight:600;">Tìm thêm →</a>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: chatbot}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

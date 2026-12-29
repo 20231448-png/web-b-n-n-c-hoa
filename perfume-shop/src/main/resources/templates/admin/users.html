@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Người dùng')}"></head>
+<body>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/layout :: adminSidebar('/admin/users')}"></aside>
+    <main class="admin-main">
+        <div class="admin-topbar"><h1 class="admin-page-title">Người dùng</h1></div>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="admin-table-card">
+            <div class="admin-table-header">
+                <form th:action="@{/admin/users}" method="get" style="display:flex;gap:.5rem;">
+                    <input type="text" name="q" class="form-control" style="width:260px;"
+                           placeholder="Tìm theo tên, email, username..." th:value="${searchQuery}"/>
+                    <button type="submit" class="btn btn-dark btn-sm"><i class="fa fa-search"></i> Tìm</button>
+                </form>
+                <div style="color:var(--gray-600);font-size:.85rem;" th:text="'Tổng: ' + ${users.totalElements} + ' người dùng'"></div>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ tên</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>SĐT</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th style="width:150px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u : ${users.content}">
+                        <td th:text="${u.id}"></td>
+                        <td>
+                            <div style="font-weight:600;" th:text="${u.fullName ?: u.username}"></div>
+                        </td>
+                        <td th:text="${u.username}"></td>
+                        <td th:text="${u.email}"></td>
+                        <td th:text="${u.phone ?: '-'}"></td>
+                        <td>
+                            <span class="badge badge-info"
+                                  th:text="${u.role != null ? u.role.name : 'USER'}"></span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${u.status.name() == 'ACTIVE'} ? 'badge-success' : 'badge-danger'"
+                                  th:text="${u.status.name() == 'ACTIVE'} ? 'Hoạt động' : 'Bị khóa'"></span>
+                        </td>
+                        <td style="font-size:.8rem;color:var(--gray-600);"
+                            th:text="${u.createdAt != null ? #temporals.format(u.createdAt,'dd/MM/yyyy') : '-'}"></td>
+                        <td>
+                            <div style="display:flex;gap:.4rem;">
+                                <a th:href="@{/admin/users/{id}(id=${u.id})}" class="btn btn-sm btn-outline-dark">
+                                    <i class="fa fa-eye"></i> Chi tiết
+                                </a>
+                                <form th:action="@{/admin/users/{id}/toggle-status(id=${u.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm"
+                                            th:classappend="${u.status.name() == 'ACTIVE'} ? 'btn-danger' : 'btn-success'"
+                                            th:text="${u.status.name() == 'ACTIVE'} ? 'Khóa' : 'Mở'"></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <!-- Pagination -->
+            <div th:if="${users.totalPages > 1}" style="display:flex;justify-content:center;gap:.5rem;padding:1rem;">
+                <a th:each="i : ${#numbers.sequence(0, users.totalPages - 1)}"
+                   th:href="@{/admin/users(page=${i},q=${searchQuery})}"
+                   th:text="${i + 1}"
+                   th:classappend="${i == users.number} ? 'btn-dark' : 'btn-outline-dark'"
+                   class="btn btn-sm"></a>
+            </div>
+        </div>
+    </main>
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/style.css}"/>
+</body></html>

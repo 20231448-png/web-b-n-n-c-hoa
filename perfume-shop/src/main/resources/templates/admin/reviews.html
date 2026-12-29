@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý đánh giá')}"></head>
+<body>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/layout :: adminSidebar('/admin/reviews')}"></aside>
+    <main class="admin-main">
+        <div class="admin-topbar"><h1 class="admin-page-title">Quản lý đánh giá</h1></div>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Filter Tabs -->
+        <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+            <a th:href="@{/admin/reviews}"
+               th:classappend="${selectedStatus == null} ? 'btn-dark' : 'btn-outline-dark'"
+               class="btn btn-sm">
+                Tất cả
+            </a>
+            <a th:href="@{/admin/reviews(status='PENDING')}"
+               th:classappend="${selectedStatus == 'PENDING'} ? 'btn-warning text-dark' : 'btn-outline-warning'"
+               class="btn btn-sm">
+                Chờ duyệt
+                <span class="badge" style="background:#0a0a0a;color:#c9a84c;margin-left:.3rem;" th:text="${pendingCount}"></span>
+            </a>
+            <a th:href="@{/admin/reviews(status='APPROVED')}"
+               th:classappend="${selectedStatus == 'APPROVED'} ? 'btn-success' : 'btn-outline-success'"
+               class="btn btn-sm">
+                Đã duyệt
+                <span class="badge" style="background:#0a0a0a;color:#c9a84c;margin-left:.3rem;" th:text="${approvedCount}"></span>
+            </a>
+            <a th:href="@{/admin/reviews(status='REJECTED')}"
+               th:classappend="${selectedStatus == 'REJECTED'} ? 'btn-danger' : 'btn-outline-danger'"
+               class="btn btn-sm">
+                Từ chối
+                <span class="badge" style="background:#0a0a0a;color:#c9a84c;margin-left:.3rem;" th:text="${rejectedCount}"></span>
+            </a>
+        </div>
+
+        <div th:if="${reviews.content.isEmpty()}" class="empty-state">
+            <i class="fa fa-star"></i>
+            <h3>Không có đánh giá nào</h3>
+        </div>
+
+        <div th:each="r : ${reviews.content}"
+             style="background:white;border:1px solid var(--gray-200);border-radius:12px;padding:1.2rem;margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+                <div style="flex:1;">
+                    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem;">
+                        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#c9a84c,#a68730);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0a0a;font-size:.9rem;" th:text="${r.user.fullName != null ? r.user.fullName.substring(0,1) : 'U'}"></div>
+                        <div>
+                            <div style="font-weight:600;" th:text="${r.user.fullName ?: r.user.username}"></div>
+                            <div style="font-size:.75rem;color:var(--gray-500);" th:text="${r.createdAt}"></div>
+                        </div>
+                        <span class="badge"
+                              th:classappend="${r.status.name() == 'APPROVED'} ? 'badge-success' : (${r.status.name() == 'REJECTED'} ? 'badge-danger' : 'badge-warning')"
+                              th:text="${r.status.name() == 'APPROVED'} ? 'Đã duyệt' : (${r.status.name() == 'REJECTED'} ? 'Từ chối' : 'Chờ duyệt')"></span>
+                    </div>
+                    <div style="font-size:.8rem;color:var(--gray-600);margin-bottom:.4rem;">
+                        Sản phẩm: <strong><a th:href="@{/products/{slug}(slug=${r.product.slug})}" th:text="${r.product.name}" style="color:var(--gold);"></a></strong>
+                    </div>
+                    <div style="color:var(--gold);margin:.3rem 0;">
+                        <span th:each="i : ${#numbers.sequence(1,5)}">
+                            <i th:class="${i <= r.rating} ? 'fa fa-star' : 'far fa-star'"></i>
+                        </span>
+                        <span style="font-size:.8rem;color:var(--gray-600);margin-left:.3rem;" th:text="${r.rating} + '/5'"></span>
+                    </div>
+                    <div th:if="${r.title}" style="font-weight:600;font-size:.9rem;margin-bottom:.25rem;" th:text="${r.title}"></div>
+                    <div th:if="${r.content}" style="font-size:.875rem;color:var(--gray-700);line-height:1.6;" th:text="${r.content}"></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:.4rem;min-width:120px;">
+                    <form th:if="${r.status.name() != 'APPROVED'}" th:action="@{/admin/reviews/{id}/approve(id=${r.id})}" method="post">
+                        <button type="submit" class="btn btn-success btn-sm" style="width:100%;">
+                            <i class="fa fa-check"></i> Duyệt
+                        </button>
+                    </form>
+                    <form th:if="${r.status.name() != 'REJECTED'}" th:action="@{/admin/reviews/{id}/reject(id=${r.id})}" method="post">
+                        <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">
+                            <i class="fa fa-times"></i> Từ chối
+                        </button>
+                    </form>
+                    <form th:action="@{/admin/reviews/{id}/delete(id=${r.id})}" method="post"
+                          onsubmit="return confirm('Xóa đánh giá này?')">
+                        <button type="submit" class="btn btn-sm" style="width:100%;background:#f5f5f5;color:#666;">
+                            <i class="fa fa-trash"></i> Xóa
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div th:if="${reviews.totalPages > 1}" style="display:flex;justify-content:center;gap:.5rem;margin-top:1.5rem;">
+            <a th:each="i : ${#numbers.sequence(0, reviews.totalPages - 1)}"
+               th:href="${selectedStatus != null} ? @{/admin/reviews(page=${i},status=${selectedStatus})} : @{/admin/reviews(page=${i})}"
+               th:text="${i + 1}"
+               th:classappend="${i == reviews.number} ? 'btn-dark' : 'btn-outline-dark'"
+               class="btn btn-sm"></a>
+        </div>
+    </main>
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/style.css}"/>
+</body></html>

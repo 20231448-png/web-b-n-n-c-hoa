@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Goi y cho ban')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="main-content section">
+    <div class="container">
+        <div class="section-header"><h2>Sản phẩm AI gợi ý cho bạn</h2><div class="section-divider"></div><p>Dựa trên hành vi và sở thích cá nhân</p></div>
+        <div th:if="${recommendations.isEmpty()}" class="empty-state"><i class="fa fa-robot"></i><h3>Chưa đủ dữ liệu</h3><p>Hãy duyệt thêm sản phẩm để nhận gợi ý chính xác hơn!</p><a href="/products" class="btn btn-primary">Khám phá ngay</a></div>
+        <div class="products-grid" th:unless="${recommendations.isEmpty()}">
+            <div th:each="rec : ${recommendations}" class="product-card">
+                <div class="product-card-img"><a th:href="@{/products/{s}(s=${rec.slug})}"><img th:src="${rec.imageUrl}" th:alt="${rec.name}" onerror="this.src='/images/placeholder-perfume.jpg'"/></a></div>
+                <div class="product-card-body">
+                    <div class="product-card-brand" th:text="${rec.brandName}"></div>
+                    <a th:href="@{/products/{s}(s=${rec.slug})}" class="product-card-name" th:text="${rec.name}"></a>
+                    <div th:if="${rec.reason}" class="rec-reason" th:text="${rec.reason}"></div>
+                </div>
+                <div class="product-card-footer">
+                    <div class="price-current" th:text="${#numbers.formatDecimal(rec.effectivePrice,0,'COMMA',0,'POINT')+' VND'}"></div>
+                    <form th:action="@{/cart/add}" method="post" style="margin:0;"><input type="hidden" name="productId" th:value="${rec.id}"/><input type="hidden" name="quantity" value="1"/><button type="submit" class="btn-add-cart"><i class="fa fa-plus"></i></button></form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: chatbot}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

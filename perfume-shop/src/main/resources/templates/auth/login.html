@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dang nhap')}"></head>
+<body>
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <a href="/" class="auth-logo-text">Perfume House</a>
+        </div>
+        <h1 class="auth-title">Chào mừng trở lại</h1>
+        <p class="auth-subtitle">Đăng nhập để khám phá thế giới nước hoa</p>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <form th:action="@{/login}" method="post" id="loginForm">
+            <div class="form-group">
+                <label class="form-label" for="username">Tên đăng nhập / Email</label>
+                <input type="text" class="form-control" id="username" name="username"
+                       placeholder="Nhập tên đăng nhập hoặc email" required autofocus/>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password">Mật khẩu</label>
+                <div style="position:relative;">
+                    <input type="password" class="form-control" id="password" name="password"
+                           placeholder="Nhập mật khẩu" required/>
+                    <button type="button" onclick="togglePwd('password')"
+                            style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#aaa;">
+                        <i class="fa fa-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;">
+                <label style="display:flex;align-items:center;gap:.4rem;font-size:.875rem;cursor:pointer;">
+                    <input type="checkbox" name="remember-me" style="accent-color:#c9a84c;"/>
+                    Ghi nhớ đăng nhập
+                </label>
+                <a href="#" style="font-size:.875rem;color:#c9a84c;">Quên mật khẩu?</a>
+            </div>
+            <button type="submit" class="btn btn-primary w-full btn-lg">
+                <i class="fa fa-sign-in-alt"></i> Đăng nhập
+            </button>
+        </form>
+
+        <div style="text-align:center;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--gray-200);">
+            <span style="font-size:.875rem;color:var(--gray-600);">Chưa có tài khoản?</span>
+            <a href="/register" style="color:var(--gold);font-weight:600;margin-left:.4rem;">Đăng ký ngay</a>
+        </div>
+    </div>
+</div>
+<script>
+function togglePwd(id) {
+    const input = document.getElementById(id);
+    const icon = document.getElementById('eyeIcon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa fa-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'fa fa-eye';
+    }
+}
+</script>
+</body>
+</html>

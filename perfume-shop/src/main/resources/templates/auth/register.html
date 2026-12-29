@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dang ky')}"></head>
+<body>
+<div class="auth-page" style="padding:2rem 1rem;">
+    <div class="auth-card" style="max-width:560px;">
+        <div class="auth-logo">
+            <a href="/" class="auth-logo-text">Perfume House</a>
+        </div>
+        <h1 class="auth-title">Tạo tài khoản mới</h1>
+        <p class="auth-subtitle">Tham gia để nhận gợi ý nước hoa cá nhân hóa</p>
+
+        <div th:if="${errorMsg}" class="alert alert-danger">
+            <i class="fa fa-exclamation-circle"></i>
+            <span th:text="${errorMsg}"></span>
+        </div>
+
+        <form th:action="@{/register}" method="post" th:object="${registerRequest}" id="registerForm">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                <div class="form-group" style="grid-column:1/-1;">
+                    <label class="form-label" for="fullName">Họ và tên *</label>
+                    <input type="text" class="form-control" id="fullName" name="fullName"
+                           th:field="*{fullName}" placeholder="Nguyễn Văn A" required/>
+                    <div class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="username">Tên đăng nhập *</label>
+                    <input type="text" class="form-control" id="username" name="username"
+                           th:field="*{username}" placeholder="ten_dang_nhap" required/>
+                    <div class="form-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email *</label>
+                    <input type="email" class="form-control" id="email" name="email"
+                           th:field="*{email}" placeholder="email@example.com" required/>
+                    <div class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Mật khẩu *</label>
+                    <input type="password" class="form-control" id="password" name="password"
+                           th:field="*{password}" placeholder="Ít nhất 6 ký tự" required/>
+                    <div class="form-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Xác nhận mật khẩu *</label>
+                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                           th:field="*{confirmPassword}" placeholder="Nhập lại mật khẩu" required/>
+                    <div class="form-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="dateOfBirth">Ngày sinh *</label>
+                    <input type="date" class="form-control" id="dateOfBirth" name="dateOfBirth"
+                           th:field="*{dateOfBirth}"
+                           th:max="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
+                           required/>
+                    <div class="form-error" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></div>
+                    <div id="ageDisplay" style="font-size:.8rem;color:var(--gold);margin-top:.3rem;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="phone">Số điện thoại</label>
+                    <input type="tel" class="form-control" id="phone" name="phone"
+                           th:field="*{phone}" placeholder="0901234567"/>
+                    <div class="form-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+
+                <div class="form-group" style="grid-column:1/-1;">
+                    <label class="form-label">Giới tính</label>
+                    <div style="display:flex;gap:1.5rem;">
+                        <label style="display:flex;align-items:center;gap:.4rem;cursor:pointer;">
+                            <input type="radio" name="gender" value="MALE" style="accent-color:#c9a84c;"/> Nam
+                        </label>
+                        <label style="display:flex;align-items:center;gap:.4rem;cursor:pointer;">
+                            <input type="radio" name="gender" value="FEMALE" style="accent-color:#c9a84c;"/> Nữ
+                        </label>
+                        <label style="display:flex;align-items:center;gap:.4rem;cursor:pointer;">
+                            <input type="radio" name="gender" value="OTHER" style="accent-color:#c9a84c;"/> Khác
+                        </label>
+                        <label style="display:flex;align-items:center;gap:.4rem;cursor:pointer;">
+                            <input type="radio" name="gender" value="PREFER_NOT_TO_SAY" style="accent-color:#c9a84c;"/> Không muốn nói
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:.75rem 1rem;margin-bottom:1.2rem;font-size:.8rem;color:var(--gray-600);">
+                <i class="fa fa-info-circle text-gold"></i>
+                Ngày sinh của bạn giúp chúng tôi gợi ý nước hoa phù hợp theo độ tuổi.
+                Thông tin cá nhân được bảo mật tuyệt đối.
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full btn-lg">
+                <i class="fa fa-user-plus"></i> Tạo tài khoản
+            </button>
+        </form>
+
+        <div style="text-align:center;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--gray-200);">
+            <span style="font-size:.875rem;color:var(--gray-600);">Đã có tài khoản?</span>
+            <a href="/login" style="color:var(--gold);font-weight:600;margin-left:.4rem;">Đăng nhập</a>
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById('dateOfBirth').addEventListener('change', function() {
+    const birth = new Date(this.value);
+    const today = new Date();
+    const age = Math.floor((today - birth) / (365.25 * 24 * 3600 * 1000));
+    const display = document.getElementById('ageDisplay');
+    if (!isNaN(age) && age >= 0 && age < 120) {
+        display.textContent = `✨ Bạn ${age} tuổi`;
+    }
+});
+
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const pwd = document.getElementById('password').value;
+    const cpwd = document.getElementById('confirmPassword').value;
+    if (pwd !== cpwd) {
+        e.preventDefault();
+        alert('Mật khẩu xác nhận không khớp!');
+    }
+});
+</script>
+</body>
+</html>

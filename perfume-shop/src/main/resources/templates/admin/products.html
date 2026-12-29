@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý sản phẩm')}"></head>
+<body>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/layout :: adminSidebar('/admin/products')}"></aside>
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <h1 class="admin-page-title"><i class="fa fa-box" style="color:var(--gold);margin-right:.5rem;"></i>Quản lý Sản phẩm</h1>
+            <a href="/admin/products/new" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm sản phẩm</a>
+        </div>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="admin-table-card">
+            <div class="admin-table-header">
+                <form th:action="@{/admin/products}" method="get" style="display:flex;gap:.5rem;align-items:center;">
+                    <input type="text" name="q" class="form-control" style="width:300px;" placeholder="Tìm kiếm tên sản phẩm, SKU..." th:value="${searchQuery}"/>
+                    <button type="submit" class="btn btn-dark btn-sm"><i class="fa fa-search"></i> Tìm</button>
+                    <a th:if="${searchQuery != null and !searchQuery.isEmpty()}" href="/admin/products" class="btn btn-outline-dark btn-sm">Xóa lọc</a>
+                </form>
+                <div style="font-size:.85rem;color:var(--gray-500);" th:text="'Tổng: ' + ${products.totalElements} + ' sản phẩm'"></div>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Thương hiệu</th>
+                        <th>Giá bán</th>
+                        <th>Tồn kho</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${products.content}">
+                        <td>
+                            <div style="width:50px;height:60px;border-radius:6px;overflow:hidden;border:1px solid var(--gray-200);">
+                                <img th:src="${p.primaryImageUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='/images/placeholder-perfume.jpg'"/>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight:600;" th:text="${p.name}"></div>
+                            <div style="font-size:.75rem;color:var(--gray-500);" th:text="${p.sku}"></div>
+                        </td>
+                        <td th:text="${p.brand?.name}"></td>
+                        <td style="font-weight:600;color:var(--gold);" th:text="${#numbers.formatDecimal(p.effectivePrice,0,'COMMA',0,'POINT')+'đ'}"></td>
+                        <td th:text="${p.stockQuantity}"></td>
+                        <td>
+                            <span class="badge" th:classappend="${p.status.name() == 'ACTIVE' ? 'badge-success' : 'badge-danger'}" th:text="${p.status}"></span>
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:.4rem;align-items:center;">
+                                <a th:href="@{/admin/products/{id}/edit(id=${p.id})}" class="btn btn-dark btn-sm" title="Chỉnh sửa"><i class="fa fa-edit"></i></a>
+                                <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post" style="display:inline;" onsubmit="return confirm('Xóa sản phẩm này?');">
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Xóa"><i class="fa fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div th:if="${#lists.isEmpty(products.content)}" class="empty-state"><i class="fa fa-box-open"></i><p>Không có sản phẩm nào</p></div>
+        </div>
+        <div th:if="${products.totalPages > 1}" style="display:flex;gap:.5rem;margin-top:1rem;justify-content:center;">
+            <a th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+               th:href="@{/admin/products(page=${i},q=${searchQuery})}"
+               class="btn btn-sm"
+               th:classappend="${i == products.number} ? 'btn-primary' : 'btn-outline-dark'"
+               th:text="${i + 1}"></a>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

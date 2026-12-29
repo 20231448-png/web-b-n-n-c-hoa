@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<title>Báo cáo Kiểm thử Tự động — Perfume House (116 TC)</title>
+<style>
+  :root { --gold:#b8923a; --ink:#2d2438; --muted:#6e6679; --line:#efe6e3; --bg:#fbf8f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; background:var(--bg); color:var(--ink); padding:28px; }
+  .wrap { max-width:1440px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  .meta { color:var(--muted); font-size:13px; margin-bottom:20px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:22px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:0 2px 10px rgba(70,50,90,.05); }
+  .kpi .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .kpi .val { font-size:28px; font-weight:700; margin-top:4px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:22px; overflow-x:auto; }
+  h2 { margin:0 0 14px; font-size:18px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:10px 10px; border-bottom:1px solid #f3ebea; text-align:left; vertical-align:middle; }
+  th { background:#fcf5f2; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; position:sticky; top:0; }
+  .pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+  .pill-pass { background:#dcfce7; color:#15803d; }
+  .pill-fail { background:#fee2e2; color:#b91c1c; }
+  .pill-norm { background:#dbeafe; color:#1d4ed8; }
+  .pill-abnorm { background:#fef3c7; color:#b45309; }
+  .pill-bound { background:#f3e8ff; color:#7e22ce; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .filters select, .filters input { padding:8px 12px; border:1px solid #e6dcd9; border-radius:8px; font-size:13px; background:#fff; }
+  .shot-link img { width:120px; height:68px; object-fit:cover; border-radius:6px; border:1px solid var(--line); display:block; }
+  .detail-cell { max-width:320px; color:#4b4257; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Báo cáo Kiểm thử Tự động — Perfume House</h1>
+  <div class="meta">Môi trường: http://localhost:8080 • Bắt đầu: 14:43:16 21/12/2026 • Kết thúc: 14:44:25 21/12/2026 • Thư mục ảnh: <code>test-reports/screenshots/</code></div>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Tổng Test Cases</div><div class="val">116</div></div>
+    <div class="kpi"><div class="lbl">PASS</div><div class="val" style="color:#15803d;">98</div></div>
+    <div class="kpi"><div class="lbl">FAIL</div><div class="val" style="color:#b91c1c;">18</div></div>
+    <div class="kpi"><div class="lbl">Tỉ lệ đạt</div><div class="val" style="color:var(--gold);">84.5%</div></div>
+    <div class="kpi"><div class="lbl">Norm / Abnorm / Bound</div><div class="val" style="font-size:20px;">61 / 25 / 30</div></div>
+  </div>
+  <div class="card">
+    <h2>Tổng hợp theo 20 phân hệ</h2>
+    <table>
+      <thead><tr><th>STT</th><th>Phân hệ / Chức năng</th><th>Tổng</th><th>Norm</th><th>Abnorm</th><th>Bound</th><th>PASS</th><th>FAIL</th></tr></thead>
+      <tbody><tr>
+        <td>1</td>
+        <td><strong>Đăng ký tài khoản (Register)</strong></td>
+        <td>8</td>
+        <td>1</td>
+        <td>4</td>
+        <td>3</td>
+        <td style="color:#15803d;font-weight:700;">7</td>
+        <td style="color:#b91c1c;font-weight:700;">1</td>
+      </tr><tr>
+        <td>2</td>
+        <td><strong>Đăng nhập &amp; Phân quyền (Auth)</strong></td>
+        <td>8</td>
+        <td>4</td>
+        <td>2</td>
+        <td>2</td>
+        <td style="color:#15803d;font-weight:700;">8</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>3</td>
+        <td><strong>Quản lý Hồ sơ &amp; Mật khẩu</strong></td>
+        <td>6</td>
+        <td>2</td>
+        <td>3</td>
+        <td>1</td>
+        <td style="color:#15803d;font-weight:700;">4</td>
+        <td style="color:#b91c1c;font-weight:700;">2</td>
+      </tr><tr>
+        <td>4</td>
+        <td><strong>Danh mục &amp; Tìm kiếm (Catalog)</strong></td>
+        <td>8</td>
+        <td>6</td>
+        <td>1</td>
+        <td>1</td>
+        <td style="color:#15803d;font-weight:700;">8</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>5</td>
+        <td><strong>Chi tiết sản phẩm &amp; Tồn kho</strong></td>
+        <td>6</td>
+        <td>1</td>
+        <td>2</td>
+        <td>3</td>
+        <td style="color:#15803d;font-weight:700;">4</td>
+        <td style="color:#b91c1c;font-weight:700;">2</td>
+      </tr><tr>
+        <td>6</td>
+        <td><strong>So sánh sản phẩm (Compare)</strong></td>
+        <td>5</td>
+        <td>2</td>
+        <td>1</td>
+        <td>2</td>
+        <td style="color:#15803d;font-weight:700;">5</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>7</td>
+        <td><strong>Giỏ hàng (Shopping Cart)</strong></td>
+        <td>8</td>
+        <td>6</td>
+        <td>0</td>
+        <td>2</td>
+        <td style="color:#15803d;font-weight:700;">8</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>8</td>
+        <td><strong>Mã giảm giá (Coupon)</strong></td>
+        <td>6</td>
+        <td>2</td>
+        <td>3</td>
+        <td>1</td>
+        <td style="color:#15803d;font-weight:700;">6</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>9</td>
+        <td><strong>Đặt hàng &amp; Thanh toán (Checkout)</strong></td>
+        <td>8</td>
+        <td>3</td>
+        <td>3</td>
+        <td>2</td>
+        <td style="color:#15803d;font-weight:700;">6</td>
+        <td style="color:#b91c1c;font-weight:700;">2</td>
+      </tr><tr>
+        <td>10</td>
+        <td><strong>Quản lý Đơn hàng Khách hàng</strong></td>
+        <td>5</td>
+        <td>3</td>
+        <td>1</td>
+        <td>1</td>
+        <td style="color:#15803d;font-weight:700;">0</td>
+        <td style="color:#b91c1c;font-weight:700;">5</td>
+      </tr><tr>
+        <td>11</td>
+        <td><strong>Admin Vận chuyển &amp; Xử lý Đơn</strong></td>
+        <td>6</td>
+        <td>5</td>
+        <td>0</td>
+        <td>1</td>
+        <td style="color:#15803d;font-weight:700;">6</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>12</td>
+        <td><strong>Admin Quản lý Sản phẩm &amp; Kho</strong></td>
+        <td>6</td>
+        <td>3</td>
+        <td>1</td>
+        <td>2</td>
+        <td style="color:#15803d;font-weight:700;">5</td>
+        <td style="color:#b91c1c;font-weight:700;">1</td>
+      </tr><tr>
+        <td>13</td>
+        <td><strong>Đánh giá &amp; Nhận xét (Reviews)</strong></td>
+        <td>6</td>
+        <td>4</td>
+        <td>1</td>
+        <td>1</td>
+        <td style="color:#15803d;font-weight:700;">6</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>14</td>
+        <td><strong>Chatbot AI Tư vấn &amp; Mua nhanh</strong></td>
+        <td>6</td>
+        <td>3</td>
+        <td>1</td>
+        <td>2</td>
+        <td style="color:#15803d;font-weight:700;">3</td>
+        <td style="color:#b91c1c;font-weight:700;">3</td>
+      </tr><tr>
+        <td>15</td>
+        <td><strong>Cá nhân hóa &amp; Theo dõi Hành vi</strong></td>
+        <td>4</td>
+        <td>4</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#15803d;font-weight:700;">4</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>16</td>
+        <td><strong>Bảo mật &amp; Phi chức năng</strong></td>
+        <td>6</td>
+        <td>0</td>
+        <td>0</td>
+        <td>6</td>
+        <td style="color:#15803d;font-weight:700;">6</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>17</td>
+        <td><strong>Giao diện &amp; Mobile Responsive</strong></td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#15803d;font-weight:700;">2</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>18</td>
+        <td><strong>Kiểm thử API Backend (REST)</strong></td>
+        <td>4</td>
+        <td>2</td>
+        <td>2</td>
+        <td>0</td>
+        <td style="color:#15803d;font-weight:700;">2</td>
+        <td style="color:#b91c1c;font-weight:700;">2</td>
+      </tr><tr>
+        <td>19</td>
+        <td><strong>Admin Báo cáo &amp; Thống kê</strong></td>
+        <td>3</td>
+        <td>3</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#15803d;font-weight:700;">3</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr><tr>
+        <td>20</td>
+        <td><strong>Bộ lọc kết hợp &amp; Phiên làm việc</strong></td>
+        <td>5</td>
+        <td>5</td>
+        <td>0</td>
+        <td>0</td>
+        <td style="color:#15803d;font-weight:700;">5</td>
+        <td style="color:#6e6679;font-weight:700;">0</td>
+      </tr></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Chi tiết 116 Test Cases & Ảnh chụp màn hình</h2>
+    <div class="filters">
+      <select id="fStatus"><option value="">Tất cả trạng thái</option><option value="PASS">PASS</option><option value="FAIL">FAIL</option></select>
+      <select id="fType"><option value="">Tất cả loại</option><option value="Norm">Norm</option><option value="Abnorm">Abnorm</option><option value="Bound">Bound</option></select>
+      <select id="fModule"><option value="">Tất cả phân hệ</option><option value="1">1. Đăng ký tài khoản (Register)</option><option value="2">2. Đăng nhập &amp; Phân quyền (Auth)</option><option value="3">3. Quản lý Hồ sơ &amp; Mật khẩu</option><option value="4">4. Danh mục &amp; Tìm kiếm (Catalog)</option><option value="5">5. Chi tiết sản phẩm &amp; Tồn kho</option><option value="6">6. So sánh sản phẩm (Compare)</option><option value="7">7. Giỏ hàng (Shopping Cart)</option><option value="8">8. Mã giảm giá (Coupon)</option><option value="9">9. Đặt hàng &amp; Thanh toán (Checkout)</option><option value="10">10. Quản lý Đơn hàng Khách hàng</option><option value="11">11. Admin Vận chuyển &amp; Xử lý Đơn</option><option value="12">12. Admin Quản lý Sản phẩm &amp; Kho</option><option value="13">13. Đánh giá &amp; Nhận xét (Reviews)</option><option value="14">14. Chatbot AI Tư vấn &amp; Mua nhanh</option><option value="15">15. Cá nhân hóa &amp; Theo dõi Hành vi</option><option value="16">16. Bảo mật &amp; Phi chức năng</option><option value="17">17. Giao diện &amp; Mobile Responsive</option><option value="18">18. Kiểm thử API Backend (REST)</option><option value="19">19. Admin Báo cáo &amp; Thống kê</option><option value="20">20. Bộ lọc kết hợp &amp; Phiên làm việc</option></select>
+      <input id="fSearch" placeholder="Tìm tên test case hoặc chi tiết..." style="min-width:260px;"/>
+    </div>
+    <table id="tbl">
+      <thead><tr><th>Mã</th><th>Phân hệ</th><th>Loại</th><th>Tên Test Case</th><th>Trạng thái</th><th>Chi tiết</th><th>Thời gian</th><th>Ảnh chụp</th></tr></thead>
+      <tbody><tr data-status="PASS" data-module="1" data-type="Norm">
+        <td><strong>TC001</strong></td>
+        <td>1. Đăng ký tài khoản (Register)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Đăng ký thành công với dữ liệu hợp lệ</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Tạo user autotest_cust (id=12, role_id=2) thành công</td>
+        <td>685ms</td>
+        <td><a href="screenshots/01_01_register/TC001_PASS.png" target="_blank" class="shot-link"><img src="screenshots/01_01_register/TC001_PASS.png" loading="lazy" alt="TC001"/></a></td>
+      </tr><tr data-status="PASS" data-module="1" data-type="Abnorm">
+        <td><strong>TC002</strong></td>
+        <td>1. Đăng ký tài khoản (Register)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Từ chối đăng ký trùng username</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn trùng username</td>
+        <td>141ms</td>
+        <td><a href="screenshots/01_01_register/TC002_PASS.png" target="_blank" class="shot-link"><img src="screenshots/01_01_register/TC002_PASS.png" loading="lazy" alt="TC002"/></a></td>
+      </tr><tr data-status="PASS" data-module="1" data-type="Abnorm">
+        <td><strong>TC003</strong></td>
+        <td>1. Đăng ký tài khoản (Register)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Từ chối đăng ký trùng email</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn trùng email</td>
+        <td>156ms</td>
+        <td><a href="screenshots/01_01_register/TC003_PASS.png" target="_blank" class="shot-link"><img src="screenshots/01_01_register/TC003_PASS.png" loading="lazy" alt="TC003"/></a></td>
+      </tr><tr data-status="PASS" data-module="1" data-type="Abnorm">
+        <td><strong>TC004</strong></td>
+        <td>1. Đăng ký tài khoản (Register)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Từ chối email sai định dạng regex</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn email sai định dạng</td>
+        <td>115ms</td>
+        <td><a href="screenshots/01_01_register/TC004_PASS.png" target="_blank" class="shot-link"><img src="screenshots/01_01_register/TC004_PASS.png" loading="lazy" alt="TC004"/></a></td>
+      </tr><tr data-status="PASS" data-module="1" data-type="Abnorm">
+        <td><strong>TC005</strong></td>
+        <td>1. Đăng ký tài khoản (Register)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Từ chối ngày sinh ở tương lai (@Past)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn ngày sinh tương lai (@Past)</td>
+        <td>136ms</td>
+        <td><a href="screenshots/01_01_register/TC005_PASS.png" target="_blank" class="shot-link"><img src="screenshots/01_01_register/TC005_PASS.png" loading="lazy" alt="TC005"/></a></td>
+      </tr><tr data-status="PASS" data-module="1" data-type="Bound">
+        <td><strong>TC006</strong></td>
+        <td>1. Đăng ký tài khoản (Register)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên username ngắn hơn 3 ký tự (2 ký tự)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn username 2 ký tự (&lt; 3)</td>
+        <td>109ms</td>
+        <td><a href="screenshots/01_01_register/TC006_PASS.png" target="_blank" class="shot-link"><img src="screenshots/01_01_register/TC006_PASS.png" loading="lazy" alt="TC006"/></a></td>
+      </tr><tr data-status="FAIL" data-module="1" data-type="Bound">
+        <td><strong>TC007</strong></td>
+        <td>1. Đăng ký tài khoản (Register)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên username dài đúng 60 ký tự (hợp lệ)</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Không chấp nhận username đúng 60 ký tự</td>
+        <td>144ms</td>
+        <td><a href="screenshots/01_01_register/TC007_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/01_01_register/TC007_FAIL.png" loading="lazy" alt="TC007"/></a></td>
+      </tr><tr data-status="PASS" data-module="1" data-type="Bound">
+        <td><strong>TC008</strong></td>
+        <td>1. Đăng ký tài khoản (Register)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên username vượt 60 ký tự (61 ký tự)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn username 61 ký tự (&gt; 60)</td>
+        <td>115ms</td>
+        <td><a href="screenshots/01_01_register/TC008_PASS.png" target="_blank" class="shot-link"><img src="screenshots/01_01_register/TC008_PASS.png" loading="lazy" alt="TC008"/></a></td>
+      </tr><tr data-status="PASS" data-module="2" data-type="Norm">
+        <td><strong>TC009</strong></td>
+        <td>2. Đăng nhập &amp; Phân quyền (Auth)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Kiểm tra mật khẩu được mã hóa BCrypt trong DB</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hash đúng chuẩn BCrypt ($2a$10$...)</td>
+        <td>27ms</td>
+        <td><a href="screenshots/02_02_auth/TC009_PASS.png" target="_blank" class="shot-link"><img src="screenshots/02_02_auth/TC009_PASS.png" loading="lazy" alt="TC009"/></a></td>
+      </tr><tr data-status="PASS" data-module="2" data-type="Norm">
+        <td><strong>TC010</strong></td>
+        <td>2. Đăng nhập &amp; Phân quyền (Auth)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Đăng nhập thành công với tài khoản CUSTOMER</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đăng nhập autotest_cust thành công</td>
+        <td>648ms</td>
+        <td><a href="screenshots/02_02_auth/TC010_PASS.png" target="_blank" class="shot-link"><img src="screenshots/02_02_auth/TC010_PASS.png" loading="lazy" alt="TC010"/></a></td>
+      </tr><tr data-status="PASS" data-module="2" data-type="Abnorm">
+        <td><strong>TC011</strong></td>
+        <td>2. Đăng nhập &amp; Phân quyền (Auth)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>CUSTOMER truy cập /admin bị chặn 403</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">CUSTOMER bị chặn truy cập /admin (HTTP 403)</td>
+        <td>59ms</td>
+        <td><a href="screenshots/02_02_auth/TC011_PASS.png" target="_blank" class="shot-link"><img src="screenshots/02_02_auth/TC011_PASS.png" loading="lazy" alt="TC011"/></a></td>
+      </tr><tr data-status="PASS" data-module="2" data-type="Norm">
+        <td><strong>TC012</strong></td>
+        <td>2. Đăng nhập &amp; Phân quyền (Auth)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Đăng xuất xóa session JSESSIONID</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đăng xuất thành công, chuyển về /login</td>
+        <td>235ms</td>
+        <td><a href="screenshots/02_02_auth/TC012_PASS.png" target="_blank" class="shot-link"><img src="screenshots/02_02_auth/TC012_PASS.png" loading="lazy" alt="TC012"/></a></td>
+      </tr><tr data-status="PASS" data-module="2" data-type="Abnorm">
+        <td><strong>TC013</strong></td>
+        <td>2. Đăng nhập &amp; Phân quyền (Auth)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Đăng nhập sai mật khẩu hiển thị lỗi</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Từ chối đăng nhập sai mật khẩu (/login?error=true)</td>
+        <td>532ms</td>
+        <td><a href="screenshots/02_02_auth/TC013_PASS.png" target="_blank" class="shot-link"><img src="screenshots/02_02_auth/TC013_PASS.png" loading="lazy" alt="TC013"/></a></td>
+      </tr><tr data-status="PASS" data-module="2" data-type="Bound">
+        <td><strong>TC014</strong></td>
+        <td>2. Đăng nhập &amp; Phân quyền (Auth)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Đăng nhập có tick Remember-Me cấp cookie remember-me</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã tạo cookie remember-me thành công</td>
+        <td>238ms</td>
+        <td><a href="screenshots/02_02_auth/TC014_PASS.png" target="_blank" class="shot-link"><img src="screenshots/02_02_auth/TC014_PASS.png" loading="lazy" alt="TC014"/></a></td>
+      </tr><tr data-status="PASS" data-module="2" data-type="Bound">
+        <td><strong>TC015</strong></td>
+        <td>2. Đăng nhập &amp; Phân quyền (Auth)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Chưa đăng nhập vào /account tự chuyển về /login</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Tự động redirect về /login khi chưa xác thực</td>
+        <td>392ms</td>
+        <td><a href="screenshots/02_02_auth/TC015_PASS.png" target="_blank" class="shot-link"><img src="screenshots/02_02_auth/TC015_PASS.png" loading="lazy" alt="TC015"/></a></td>
+      </tr><tr data-status="PASS" data-module="2" data-type="Norm">
+        <td><strong>TC016</strong></td>
+        <td>2. Đăng nhập &amp; Phân quyền (Auth)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>ADMIN đăng nhập và truy cập thành công /admin</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">ADMIN truy cập Dashboard thành công (HTTP 200)</td>
+        <td>1019ms</td>
+        <td><a href="screenshots/02_02_auth/TC016_PASS.png" target="_blank" class="shot-link"><img src="screenshots/02_02_auth/TC016_PASS.png" loading="lazy" alt="TC016"/></a></td>
+      </tr><tr data-status="PASS" data-module="3" data-type="Norm">
+        <td><strong>TC017</strong></td>
+        <td>3. Quản lý Hồ sơ &amp; Mật khẩu</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Cập nhật họ tên và SĐT hợp lệ</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã cập nhật họ tên và SĐT vào DB</td>
+        <td>204ms</td>
+        <td><a href="screenshots/03_03_profile/TC017_PASS.png" target="_blank" class="shot-link"><img src="screenshots/03_03_profile/TC017_PASS.png" loading="lazy" alt="TC017"/></a></td>
+      </tr><tr data-status="FAIL" data-module="3" data-type="Abnorm">
+        <td><strong>TC018</strong></td>
+        <td>3. Quản lý Hồ sơ &amp; Mật khẩu</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Cập nhật SĐT sai định dạng</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Backend chấp nhận SĐT sai định dạng regex (abc!@#123)</td>
+        <td>184ms</td>
+        <td><a href="screenshots/03_03_profile/TC018_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/03_03_profile/TC018_FAIL.png" loading="lazy" alt="TC018"/></a></td>
+      </tr><tr data-status="PASS" data-module="3" data-type="Abnorm">
+        <td><strong>TC019</strong></td>
+        <td>3. Quản lý Hồ sơ &amp; Mật khẩu</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Đổi mật khẩu sai mật khẩu cũ</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã từ chối đổi mật khẩu khi mật khẩu cũ sai</td>
+        <td>572ms</td>
+        <td><a href="screenshots/03_03_profile/TC019_PASS.png" target="_blank" class="shot-link"><img src="screenshots/03_03_profile/TC019_PASS.png" loading="lazy" alt="TC019"/></a></td>
+      </tr><tr data-status="PASS" data-module="3" data-type="Abnorm">
+        <td><strong>TC020</strong></td>
+        <td>3. Quản lý Hồ sơ &amp; Mật khẩu</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Đổi mật khẩu mới không khớp xác nhận</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn khi mật khẩu xác nhận không khớp</td>
+        <td>497ms</td>
+        <td><a href="screenshots/03_03_profile/TC020_PASS.png" target="_blank" class="shot-link"><img src="screenshots/03_03_profile/TC020_PASS.png" loading="lazy" alt="TC020"/></a></td>
+      </tr><tr data-status="FAIL" data-module="3" data-type="Bound">
+        <td><strong>TC021</strong></td>
+        <td>3. Quản lý Hồ sơ &amp; Mật khẩu</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên mật khẩu mới ngắn hơn 6 ký tự (5 ký tự)</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Backend chấp nhận mật khẩu mới ngắn hơn 6 ký tự (&quot;12345&quot;)!</td>
+        <td>689ms</td>
+        <td><a href="screenshots/03_03_profile/TC021_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/03_03_profile/TC021_FAIL.png" loading="lazy" alt="TC021"/></a></td>
+      </tr><tr data-status="PASS" data-module="3" data-type="Norm">
+        <td><strong>TC022</strong></td>
+        <td>3. Quản lý Hồ sơ &amp; Mật khẩu</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Đổi mật khẩu mới hợp lệ (&gt;= 6 ký tự) thành công</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đổi mật khẩu thành công và đăng nhập lại OK</td>
+        <td>1377ms</td>
+        <td><a href="screenshots/03_03_profile/TC022_PASS.png" target="_blank" class="shot-link"><img src="screenshots/03_03_profile/TC022_PASS.png" loading="lazy" alt="TC022"/></a></td>
+      </tr><tr data-status="PASS" data-module="4" data-type="Norm">
+        <td><strong>TC023</strong></td>
+        <td>4. Danh mục &amp; Tìm kiếm (Catalog)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Hiển thị danh sách sản phẩm trang /products</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị 12 sản phẩm trên trang 1</td>
+        <td>124ms</td>
+        <td><a href="screenshots/04_04_catalog/TC023_PASS.png" target="_blank" class="shot-link"><img src="screenshots/04_04_catalog/TC023_PASS.png" loading="lazy" alt="TC023"/></a></td>
+      </tr><tr data-status="PASS" data-module="4" data-type="Norm">
+        <td><strong>TC024</strong></td>
+        <td>4. Danh mục &amp; Tìm kiếm (Catalog)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Tìm kiếm từ khóa không dấu (&quot;nuoc hoa&quot; / &quot;Sauvage&quot;)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Tìm thấy 3 kết quả cho &quot;Sauvage&quot;</td>
+        <td>106ms</td>
+        <td><a href="screenshots/04_04_catalog/TC024_PASS.png" target="_blank" class="shot-link"><img src="screenshots/04_04_catalog/TC024_PASS.png" loading="lazy" alt="TC024"/></a></td>
+      </tr><tr data-status="PASS" data-module="4" data-type="Norm">
+        <td><strong>TC025</strong></td>
+        <td>4. Danh mục &amp; Tìm kiếm (Catalog)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Tìm kiếm tiếng Việt có dấu (&quot;Hổ phách&quot;)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Tìm thấy 9 kết quả cho &quot;Hổ phách&quot;</td>
+        <td>105ms</td>
+        <td><a href="screenshots/04_04_catalog/TC025_PASS.png" target="_blank" class="shot-link"><img src="screenshots/04_04_catalog/TC025_PASS.png" loading="lazy" alt="TC025"/></a></td>
+      </tr><tr data-status="PASS" data-module="4" data-type="Norm">
+        <td><strong>TC026</strong></td>
+        <td>4. Danh mục &amp; Tìm kiếm (Catalog)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Lọc theo đối tượng (MEN)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Lọc MEN trả về 8 sản phẩm</td>
+        <td>89ms</td>
+        <td><a href="screenshots/04_04_catalog/TC026_PASS.png" target="_blank" class="shot-link"><img src="screenshots/04_04_catalog/TC026_PASS.png" loading="lazy" alt="TC026"/></a></td>
+      </tr><tr data-status="PASS" data-module="4" data-type="Norm">
+        <td><strong>TC027</strong></td>
+        <td>4. Danh mục &amp; Tìm kiếm (Catalog)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Sắp xếp theo giá tăng dần (price_asc)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Giá tăng dần hợp lệ: 300000 ≤ 350000 ≤ 400000 ≤ 450000 ≤ 650000</td>
+        <td>101ms</td>
+        <td><a href="screenshots/04_04_catalog/TC027_PASS.png" target="_blank" class="shot-link"><img src="screenshots/04_04_catalog/TC027_PASS.png" loading="lazy" alt="TC027"/></a></td>
+      </tr><tr data-status="PASS" data-module="4" data-type="Norm">
+        <td><strong>TC028</strong></td>
+        <td>4. Danh mục &amp; Tìm kiếm (Catalog)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Phân trang chuyển sang trang 2</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Trang 2 hiển thị 11 sản phẩm</td>
+        <td>96ms</td>
+        <td><a href="screenshots/04_04_catalog/TC028_PASS.png" target="_blank" class="shot-link"><img src="screenshots/04_04_catalog/TC028_PASS.png" loading="lazy" alt="TC028"/></a></td>
+      </tr><tr data-status="PASS" data-module="4" data-type="Abnorm">
+        <td><strong>TC029</strong></td>
+        <td>4. Danh mục &amp; Tìm kiếm (Catalog)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Tìm kiếm từ khóa không tồn tại hiển thị trống</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị 0 sản phẩm (trạng thái trống hợp lệ)</td>
+        <td>63ms</td>
+        <td><a href="screenshots/04_04_catalog/TC029_PASS.png" target="_blank" class="shot-link"><img src="screenshots/04_04_catalog/TC029_PASS.png" loading="lazy" alt="TC029"/></a></td>
+      </tr><tr data-status="PASS" data-module="4" data-type="Bound">
+        <td><strong>TC030</strong></td>
+        <td>4. Danh mục &amp; Tìm kiếm (Catalog)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên truy cập trang vượt quá tổng số trang (page=999)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Không crash server khi page=999 (HTTP 200)</td>
+        <td>71ms</td>
+        <td><a href="screenshots/04_04_catalog/TC030_PASS.png" target="_blank" class="shot-link"><img src="screenshots/04_04_catalog/TC030_PASS.png" loading="lazy" alt="TC030"/></a></td>
+      </tr><tr data-status="PASS" data-module="5" data-type="Norm">
+        <td><strong>TC031</strong></td>
+        <td>5. Chi tiết sản phẩm &amp; Tồn kho</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Hiển thị đầy đủ mô tả, tầng hương, xuất xứ</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị đầy đủ thông số cho Chanel Coco Mademoiselle 50ml</td>
+        <td>177ms</td>
+        <td><a href="screenshots/05_05_product_detail/TC031_PASS.png" target="_blank" class="shot-link"><img src="screenshots/05_05_product_detail/TC031_PASS.png" loading="lazy" alt="TC031"/></a></td>
+      </tr><tr data-status="PASS" data-module="5" data-type="Bound">
+        <td><strong>TC032</strong></td>
+        <td>5. Chi tiết sản phẩm &amp; Tồn kho</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên tồn kho thấp (&lt; 10) hiển thị cảnh báo/số lượng còn 5</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị đúng số lượng tồn kho thấp (5)</td>
+        <td>114ms</td>
+        <td><a href="screenshots/05_05_product_detail/TC032_PASS.png" target="_blank" class="shot-link"><img src="screenshots/05_05_product_detail/TC032_PASS.png" loading="lazy" alt="TC032"/></a></td>
+      </tr><tr data-status="FAIL" data-module="5" data-type="Bound">
+        <td><strong>TC033</strong></td>
+        <td>5. Chi tiết sản phẩm &amp; Tồn kho</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên stock = 0 khóa nút Thêm vào giỏ hàng</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Vẫn hiển thị nút thêm giỏ khi hết hàng</td>
+        <td>105ms</td>
+        <td><a href="screenshots/05_05_product_detail/TC033_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/05_05_product_detail/TC033_FAIL.png" loading="lazy" alt="TC033"/></a></td>
+      </tr><tr data-status="PASS" data-module="5" data-type="Bound">
+        <td><strong>TC034</strong></td>
+        <td>5. Chi tiết sản phẩm &amp; Tồn kho</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên số lượng tối đa theo tồn kho (max=25)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Thuộc tính max của ô số lượng khớp tồn kho (25)</td>
+        <td>133ms</td>
+        <td><a href="screenshots/05_05_product_detail/TC034_PASS.png" target="_blank" class="shot-link"><img src="screenshots/05_05_product_detail/TC034_PASS.png" loading="lazy" alt="TC034"/></a></td>
+      </tr><tr data-status="FAIL" data-module="5" data-type="Abnorm">
+        <td><strong>TC035</strong></td>
+        <td>5. Chi tiết sản phẩm &amp; Tồn kho</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Truy cập slug sản phẩm không tồn tại trả 404</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Không xử lý slug không tồn tại</td>
+        <td>55ms</td>
+        <td><a href="screenshots/05_05_product_detail/TC035_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/05_05_product_detail/TC035_FAIL.png" loading="lazy" alt="TC035"/></a></td>
+      </tr><tr data-status="PASS" data-module="5" data-type="Abnorm">
+        <td><strong>TC036</strong></td>
+        <td>5. Chi tiết sản phẩm &amp; Tồn kho</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Cố thêm sản phẩm hết hàng (stock=0) qua POST /cart/add</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn thêm sản phẩm hết hàng (HTTP 200)</td>
+        <td>168ms</td>
+        <td><a href="screenshots/05_05_product_detail/TC036_PASS.png" target="_blank" class="shot-link"><img src="screenshots/05_05_product_detail/TC036_PASS.png" loading="lazy" alt="TC036"/></a></td>
+      </tr><tr data-status="PASS" data-module="6" data-type="Norm">
+        <td><strong>TC037</strong></td>
+        <td>6. So sánh sản phẩm (Compare)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Thêm 2 sản phẩm và đối chiếu song song</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị song song 2 sản phẩm hợp lệ</td>
+        <td>303ms</td>
+        <td><a href="screenshots/06_06_compare/TC037_PASS.png" target="_blank" class="shot-link"><img src="screenshots/06_06_compare/TC037_PASS.png" loading="lazy" alt="TC037"/></a></td>
+      </tr><tr data-status="PASS" data-module="6" data-type="Abnorm">
+        <td><strong>TC038</strong></td>
+        <td>6. So sánh sản phẩm (Compare)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Chống thêm trùng lặp sản phẩm đã có</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã ngăn thêm trùng lặp sản phẩm</td>
+        <td>194ms</td>
+        <td><a href="screenshots/06_06_compare/TC038_PASS.png" target="_blank" class="shot-link"><img src="screenshots/06_06_compare/TC038_PASS.png" loading="lazy" alt="TC038"/></a></td>
+      </tr><tr data-status="PASS" data-module="6" data-type="Bound">
+        <td><strong>TC039</strong></td>
+        <td>6. So sánh sản phẩm (Compare)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên thêm đủ tối đa MAX=4 sản phẩm</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã thêm đủ tối đa 4 sản phẩm</td>
+        <td>337ms</td>
+        <td><a href="screenshots/06_06_compare/TC039_PASS.png" target="_blank" class="shot-link"><img src="screenshots/06_06_compare/TC039_PASS.png" loading="lazy" alt="TC039"/></a></td>
+      </tr><tr data-status="PASS" data-module="6" data-type="Bound">
+        <td><strong>TC040</strong></td>
+        <td>6. So sánh sản phẩm (Compare)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên chặn vượt ngưỡng sản phẩm thứ 5</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn thêm sản phẩm thứ 5 (MAX=4)</td>
+        <td>170ms</td>
+        <td><a href="screenshots/06_06_compare/TC040_PASS.png" target="_blank" class="shot-link"><img src="screenshots/06_06_compare/TC040_PASS.png" loading="lazy" alt="TC040"/></a></td>
+      </tr><tr data-status="PASS" data-module="6" data-type="Norm">
+        <td><strong>TC041</strong></td>
+        <td>6. So sánh sản phẩm (Compare)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Xóa 1 sản phẩm và xóa tất cả khỏi so sánh</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Xóa từng mục và dọn danh sách so sánh OK</td>
+        <td>147ms</td>
+        <td><a href="screenshots/06_06_compare/TC041_PASS.png" target="_blank" class="shot-link"><img src="screenshots/06_06_compare/TC041_PASS.png" loading="lazy" alt="TC041"/></a></td>
+      </tr><tr data-status="PASS" data-module="7" data-type="Norm">
+        <td><strong>TC042</strong></td>
+        <td>7. Giỏ hàng (Shopping Cart)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Thêm sản phẩm vào giỏ hàng</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Thêm sản phẩm vào giỏ thành công</td>
+        <td>371ms</td>
+        <td><a href="screenshots/07_07_cart/TC042_PASS.png" target="_blank" class="shot-link"><img src="screenshots/07_07_cart/TC042_PASS.png" loading="lazy" alt="TC042"/></a></td>
+      </tr><tr data-status="PASS" data-module="7" data-type="Norm">
+        <td><strong>TC043</strong></td>
+        <td>7. Giỏ hàng (Shopping Cart)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Cộng dồn số lượng khi thêm trùng sản phẩm</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Cộng dồn số lượng lên 2 chính xác</td>
+        <td>258ms</td>
+        <td><a href="screenshots/07_07_cart/TC043_PASS.png" target="_blank" class="shot-link"><img src="screenshots/07_07_cart/TC043_PASS.png" loading="lazy" alt="TC043"/></a></td>
+      </tr><tr data-status="PASS" data-module="7" data-type="Norm">
+        <td><strong>TC044</strong></td>
+        <td>7. Giỏ hàng (Shopping Cart)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Cập nhật số lượng trong giỏ hàng (2 → 1)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Cập nhật số lượng về 1 thành công</td>
+        <td>102ms</td>
+        <td><a href="screenshots/07_07_cart/TC044_PASS.png" target="_blank" class="shot-link"><img src="screenshots/07_07_cart/TC044_PASS.png" loading="lazy" alt="TC044"/></a></td>
+      </tr><tr data-status="PASS" data-module="7" data-type="Bound">
+        <td><strong>TC045</strong></td>
+        <td>7. Giỏ hàng (Shopping Cart)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên phí ship = 30.000đ khi tạm tính &lt; 500.000đ (400k)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Tính đúng phí ship 30.000đ khi đơn &lt; 500.000đ</td>
+        <td>84ms</td>
+        <td><a href="screenshots/07_07_cart/TC045_PASS.png" target="_blank" class="shot-link"><img src="screenshots/07_07_cart/TC045_PASS.png" loading="lazy" alt="TC045"/></a></td>
+      </tr><tr data-status="PASS" data-module="7" data-type="Bound">
+        <td><strong>TC046</strong></td>
+        <td>7. Giỏ hàng (Shopping Cart)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên miễn phí ship khi tạm tính &gt;= 500.000đ (800k)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Miễn phí vận chuyển khi tạm tính 800.000đ (&gt;= 500k)</td>
+        <td>117ms</td>
+        <td><a href="screenshots/07_07_cart/TC046_PASS.png" target="_blank" class="shot-link"><img src="screenshots/07_07_cart/TC046_PASS.png" loading="lazy" alt="TC046"/></a></td>
+      </tr><tr data-status="PASS" data-module="7" data-type="Norm">
+        <td><strong>TC047</strong></td>
+        <td>7. Giỏ hàng (Shopping Cart)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Thêm sản phẩm bằng AJAX (/cart/add/ajax)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">AJAX thêm giỏ hàng thành công (HTTP 200)</td>
+        <td>110ms</td>
+        <td><a href="screenshots/07_07_cart/TC047_PASS.png" target="_blank" class="shot-link"><img src="screenshots/07_07_cart/TC047_PASS.png" loading="lazy" alt="TC047"/></a></td>
+      </tr><tr data-status="PASS" data-module="7" data-type="Norm">
+        <td><strong>TC048</strong></td>
+        <td>7. Giỏ hàng (Shopping Cart)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Tính đúng tổng tạm tính nhiều sản phẩm</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị và cộng dồn nhiều dòng sản phẩm</td>
+        <td>20ms</td>
+        <td><a href="screenshots/07_07_cart/TC048_PASS.png" target="_blank" class="shot-link"><img src="screenshots/07_07_cart/TC048_PASS.png" loading="lazy" alt="TC048"/></a></td>
+      </tr><tr data-status="PASS" data-module="7" data-type="Norm">
+        <td><strong>TC049</strong></td>
+        <td>7. Giỏ hàng (Shopping Cart)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Xóa sản phẩm khỏi giỏ hàng</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Xóa sản phẩm khỏi giỏ thành công</td>
+        <td>143ms</td>
+        <td><a href="screenshots/07_07_cart/TC049_PASS.png" target="_blank" class="shot-link"><img src="screenshots/07_07_cart/TC049_PASS.png" loading="lazy" alt="TC049"/></a></td>
+      </tr><tr data-status="PASS" data-module="8" data-type="Norm">
+        <td><strong>TC050</strong></td>
+        <td>8. Mã giảm giá (Coupon)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Áp dụng WELCOME10 giảm 10% cho đơn 800k</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">WELCOME10 giảm đúng 80.000đ (10% của 800.000đ)</td>
+        <td>77ms</td>
+        <td><a href="screenshots/08_08_coupon/TC050_PASS.png" target="_blank" class="shot-link"><img src="screenshots/08_08_coupon/TC050_PASS.png" loading="lazy" alt="TC050"/></a></td>
+      </tr><tr data-status="PASS" data-module="8" data-type="Abnorm">
+        <td><strong>TC051</strong></td>
+        <td>8. Mã giảm giá (Coupon)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Từ chối mã không tồn tại</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã từ chối mã sai: Mã giảm giá không hợp lệ hoặc đã hết hạn</td>
+        <td>6ms</td>
+        <td><a href="screenshots/08_08_coupon/TC051_PASS.png" target="_blank" class="shot-link"><img src="screenshots/08_08_coupon/TC051_PASS.png" loading="lazy" alt="TC051"/></a></td>
+      </tr><tr data-status="PASS" data-module="8" data-type="Abnorm">
+        <td><strong>TC052</strong></td>
+        <td>8. Mã giảm giá (Coupon)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Từ chối mã đã hết hạn (AT_EXPIRED)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã từ chối mã hết hạn: Mã giảm giá không hợp lệ hoặc đã hết hạn</td>
+        <td>5ms</td>
+        <td><a href="screenshots/08_08_coupon/TC052_PASS.png" target="_blank" class="shot-link"><img src="screenshots/08_08_coupon/TC052_PASS.png" loading="lazy" alt="TC052"/></a></td>
+      </tr><tr data-status="PASS" data-module="8" data-type="Abnorm">
+        <td><strong>TC053</strong></td>
+        <td>8. Mã giảm giá (Coupon)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Từ chối WELCOME10 khi đơn &lt; min_order_value (400k &lt; 500k)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn đơn dưới 500k: Đơn hàng tối thiểu 500,000 VND để dùng mã này</td>
+        <td>5ms</td>
+        <td><a href="screenshots/08_08_coupon/TC053_PASS.png" target="_blank" class="shot-link"><img src="screenshots/08_08_coupon/TC053_PASS.png" loading="lazy" alt="TC053"/></a></td>
+      </tr><tr data-status="PASS" data-module="8" data-type="Bound">
+        <td><strong>TC054</strong></td>
+        <td>8. Mã giảm giá (Coupon)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên trần giảm tối đa 300k cho đơn 4.000.000đ</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Áp trần giảm tối đa 300.000đ (không phải 400.000đ)</td>
+        <td>6ms</td>
+        <td><a href="screenshots/08_08_coupon/TC054_PASS.png" target="_blank" class="shot-link"><img src="screenshots/08_08_coupon/TC054_PASS.png" loading="lazy" alt="TC054"/></a></td>
+      </tr><tr data-status="PASS" data-module="8" data-type="Norm">
+        <td><strong>TC055</strong></td>
+        <td>8. Mã giảm giá (Coupon)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Chống cộng dồn 2 mã giảm giá (chỉ 1 ô coupon)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Chỉ cho áp dụng duy nhất 1 mã giảm giá trên mỗi đơn</td>
+        <td>140ms</td>
+        <td><a href="screenshots/08_08_coupon/TC055_PASS.png" target="_blank" class="shot-link"><img src="screenshots/08_08_coupon/TC055_PASS.png" loading="lazy" alt="TC055"/></a></td>
+      </tr><tr data-status="PASS" data-module="9" data-type="Abnorm">
+        <td><strong>TC056</strong></td>
+        <td>9. Đặt hàng &amp; Thanh toán (Checkout)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Chưa đăng nhập vào /checkout bị chuyển về /login</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Chặn truy cập /checkout khi chưa đăng nhập</td>
+        <td>404ms</td>
+        <td><a href="screenshots/09_09_checkout/TC056_PASS.png" target="_blank" class="shot-link"><img src="screenshots/09_09_checkout/TC056_PASS.png" loading="lazy" alt="TC056"/></a></td>
+      </tr><tr data-status="PASS" data-module="9" data-type="Norm">
+        <td><strong>TC057</strong></td>
+        <td>9. Đặt hàng &amp; Thanh toán (Checkout)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Hiển thị trang thanh toán COD đầy đủ thông tin</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị trang checkout với sản phẩm và tổng tiền</td>
+        <td>89ms</td>
+        <td><a href="screenshots/09_09_checkout/TC057_PASS.png" target="_blank" class="shot-link"><img src="screenshots/09_09_checkout/TC057_PASS.png" loading="lazy" alt="TC057"/></a></td>
+      </tr><tr data-status="FAIL" data-module="9" data-type="Abnorm">
+        <td><strong>TC058</strong></td>
+        <td>9. Đặt hàng &amp; Thanh toán (Checkout)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Gửi form checkout thiếu địa chỉ / tên người nhận</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Vẫn tạo đơn khi thiếu thông tin giao hàng</td>
+        <td>167ms</td>
+        <td><a href="screenshots/09_09_checkout/TC058_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/09_09_checkout/TC058_FAIL.png" loading="lazy" alt="TC058"/></a></td>
+      </tr><tr data-status="FAIL" data-module="9" data-type="Norm">
+        <td><strong>TC059</strong></td>
+        <td>9. Đặt hàng &amp; Thanh toán (Checkout)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Đặt hàng COD thành công, sinh mã đơn ORD-...</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#checkoutForm button[type=&quot;submit&quot;]')[22m
+</td>
+        <td>30122ms</td>
+        <td><a href="screenshots/09_09_checkout/TC059_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/09_09_checkout/TC059_FAIL.png" loading="lazy" alt="TC059"/></a></td>
+      </tr><tr data-status="PASS" data-module="9" data-type="Norm">
+        <td><strong>TC060</strong></td>
+        <td>9. Đặt hàng &amp; Thanh toán (Checkout)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Kiểm tra tự động trừ tồn kho sau khi đặt hàng (25 → 23)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Tồn kho đã tự động trừ từ 25 xuống 23</td>
+        <td>1ms</td>
+        <td><a href="screenshots/09_09_checkout/TC060_PASS.png" target="_blank" class="shot-link"><img src="screenshots/09_09_checkout/TC060_PASS.png" loading="lazy" alt="TC060"/></a></td>
+      </tr><tr data-status="PASS" data-module="9" data-type="Bound">
+        <td><strong>TC061</strong></td>
+        <td>9. Đặt hàng &amp; Thanh toán (Checkout)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Kiểm tra giỏ hàng được làm rỗng sau khi đặt hàng</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Giỏ hàng đã được làm rỗng hoàn toàn</td>
+        <td>55ms</td>
+        <td><a href="screenshots/09_09_checkout/TC061_PASS.png" target="_blank" class="shot-link"><img src="screenshots/09_09_checkout/TC061_PASS.png" loading="lazy" alt="TC061"/></a></td>
+      </tr><tr data-status="PASS" data-module="9" data-type="Abnorm">
+        <td><strong>TC062</strong></td>
+        <td>9. Đặt hàng &amp; Thanh toán (Checkout)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Truy cập /checkout khi giỏ hàng rỗng tự chuyển hướng</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã chặn checkout giỏ rỗng, chuyển về /cart</td>
+        <td>45ms</td>
+        <td><a href="screenshots/09_09_checkout/TC062_PASS.png" target="_blank" class="shot-link"><img src="screenshots/09_09_checkout/TC062_PASS.png" loading="lazy" alt="TC062"/></a></td>
+      </tr><tr data-status="PASS" data-module="9" data-type="Bound">
+        <td><strong>TC063</strong></td>
+        <td>9. Đặt hàng &amp; Thanh toán (Checkout)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Kiểm tra trừ kho về 0 tự động đổi trạng thái OUT_OF_STOCK</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Tồn kho về 0 tự đổi trạng thái OUT_OF_STOCK</td>
+        <td>48ms</td>
+        <td><a href="screenshots/09_09_checkout/TC063_PASS.png" target="_blank" class="shot-link"><img src="screenshots/09_09_checkout/TC063_PASS.png" loading="lazy" alt="TC063"/></a></td>
+      </tr><tr data-status="FAIL" data-module="10" data-type="Norm">
+        <td><strong>TC064</strong></td>
+        <td>10. Quản lý Đơn hàng Khách hàng</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Xem danh sách lịch sử đơn hàng của tài khoản</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Không thấy đơn null</td>
+        <td>77ms</td>
+        <td><a href="screenshots/10_10_customer_orders/TC064_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/10_10_customer_orders/TC064_FAIL.png" loading="lazy" alt="TC064"/></a></td>
+      </tr><tr data-status="FAIL" data-module="10" data-type="Norm">
+        <td><strong>TC065</strong></td>
+        <td>10. Quản lý Đơn hàng Khách hàng</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Xem chi tiết đơn và timeline theo dõi</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Thiếu thông tin tracking/timeline</td>
+        <td>46ms</td>
+        <td><a href="screenshots/10_10_customer_orders/TC065_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/10_10_customer_orders/TC065_FAIL.png" loading="lazy" alt="TC065"/></a></td>
+      </tr><tr data-status="FAIL" data-module="10" data-type="Norm">
+        <td><strong>TC066</strong></td>
+        <td>10. Quản lý Đơn hàng Khách hàng</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Hủy đơn hàng PENDING thành công</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Cannot read properties of undefined (reading 'order_status')</td>
+        <td>13ms</td>
+        <td><a href="screenshots/10_10_customer_orders/TC066_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/10_10_customer_orders/TC066_FAIL.png" loading="lazy" alt="TC066"/></a></td>
+      </tr><tr data-status="FAIL" data-module="10" data-type="Bound">
+        <td><strong>TC067</strong></td>
+        <td>10. Quản lý Đơn hàng Khách hàng</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Kiểm tra hoàn trả tồn kho tự động sau hủy đơn (23 → 25)</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Kỳ vọng tồn kho hoàn về 25, thực tế 23</td>
+        <td>1ms</td>
+        <td><a href="screenshots/10_10_customer_orders/TC067_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/10_10_customer_orders/TC067_FAIL.png" loading="lazy" alt="TC067"/></a></td>
+      </tr><tr data-status="FAIL" data-module="10" data-type="Abnorm">
+        <td><strong>TC068</strong></td>
+        <td>10. Quản lý Đơn hàng Khách hàng</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Chặn hủy đơn hàng đã ở trạng thái CANCELLED/COMPLETED</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Bị hoàn kho 2 lần khi hủy lại đơn đã hủy!</td>
+        <td>12ms</td>
+        <td><a href="screenshots/10_10_customer_orders/TC068_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/10_10_customer_orders/TC068_FAIL.png" loading="lazy" alt="TC068"/></a></td>
+      </tr><tr data-status="PASS" data-module="11" data-type="Norm">
+        <td><strong>TC069</strong></td>
+        <td>11. Admin Vận chuyển &amp; Xử lý Đơn</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Xem danh sách đơn hàng tại /admin/orders</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị đơn ORD-B9092D6F</td>
+        <td>95ms</td>
+        <td><a href="screenshots/11_11_admin_orders/TC069_PASS.png" target="_blank" class="shot-link"><img src="screenshots/11_11_admin_orders/TC069_PASS.png" loading="lazy" alt="TC069"/></a></td>
+      </tr><tr data-status="PASS" data-module="11" data-type="Norm">
+        <td><strong>TC070</strong></td>
+        <td>11. Admin Vận chuyển &amp; Xử lý Đơn</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Admin xác nhận đơn (PENDING → CONFIRMED)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã cập nhật trạng thái sang CONFIRMED</td>
+        <td>81ms</td>
+        <td><a href="screenshots/11_11_admin_orders/TC070_PASS.png" target="_blank" class="shot-link"><img src="screenshots/11_11_admin_orders/TC070_PASS.png" loading="lazy" alt="TC070"/></a></td>
+      </tr><tr data-status="PASS" data-module="11" data-type="Norm">
+        <td><strong>TC071</strong></td>
+        <td>11. Admin Vận chuyển &amp; Xử lý Đơn</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Admin cập nhật order_tracking (mã vận đơn, vị trí, ĐVVC)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã cập nhật GHN / AT-GHN-123456 (Bưu cục Quận 1, TP.HCM)</td>
+        <td>52ms</td>
+        <td><a href="screenshots/11_11_admin_orders/TC071_PASS.png" target="_blank" class="shot-link"><img src="screenshots/11_11_admin_orders/TC071_PASS.png" loading="lazy" alt="TC071"/></a></td>
+      </tr><tr data-status="PASS" data-module="11" data-type="Norm">
+        <td><strong>TC072</strong></td>
+        <td>11. Admin Vận chuyển &amp; Xử lý Đơn</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Lưu đầy đủ lịch sử bản ghi trong bảng order_tracking</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã ghi 3 sự kiện trong order_tracking</td>
+        <td>1ms</td>
+        <td><a href="screenshots/11_11_admin_orders/TC072_PASS.png" target="_blank" class="shot-link"><img src="screenshots/11_11_admin_orders/TC072_PASS.png" loading="lazy" alt="TC072"/></a></td>
+      </tr><tr data-status="PASS" data-module="11" data-type="Norm">
+        <td><strong>TC073</strong></td>
+        <td>11. Admin Vận chuyển &amp; Xử lý Đơn</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Admin hoàn tất đơn hàng (SHIPPING → COMPLETED)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đơn hàng đã chuyển COMPLETED</td>
+        <td>49ms</td>
+        <td><a href="screenshots/11_11_admin_orders/TC073_PASS.png" target="_blank" class="shot-link"><img src="screenshots/11_11_admin_orders/TC073_PASS.png" loading="lazy" alt="TC073"/></a></td>
+      </tr><tr data-status="PASS" data-module="11" data-type="Bound">
+        <td><strong>TC074</strong></td>
+        <td>11. Admin Vận chuyển &amp; Xử lý Đơn</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên khóa hủy/sửa khi đơn đã ở trạng thái COMPLETED</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã khóa hủy đơn đã COMPLETED</td>
+        <td>18ms</td>
+        <td><a href="screenshots/11_11_admin_orders/TC074_PASS.png" target="_blank" class="shot-link"><img src="screenshots/11_11_admin_orders/TC074_PASS.png" loading="lazy" alt="TC074"/></a></td>
+      </tr><tr data-status="PASS" data-module="12" data-type="Norm">
+        <td><strong>TC075</strong></td>
+        <td>12. Admin Quản lý Sản phẩm &amp; Kho</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Xem danh sách sản phẩm và trang kho hàng</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị đầy đủ danh sách sản phẩm admin</td>
+        <td>107ms</td>
+        <td><a href="screenshots/12_12_admin_products/TC075_PASS.png" target="_blank" class="shot-link"><img src="screenshots/12_12_admin_products/TC075_PASS.png" loading="lazy" alt="TC075"/></a></td>
+      </tr><tr data-status="PASS" data-module="12" data-type="Norm">
+        <td><strong>TC076</strong></td>
+        <td>12. Admin Quản lý Sản phẩm &amp; Kho</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Admin thêm mới sản phẩm qua /admin/products/save</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã thêm sản phẩm AT-NEW-999 (id=40)</td>
+        <td>162ms</td>
+        <td><a href="screenshots/12_12_admin_products/TC076_PASS.png" target="_blank" class="shot-link"><img src="screenshots/12_12_admin_products/TC076_PASS.png" loading="lazy" alt="TC076"/></a></td>
+      </tr><tr data-status="PASS" data-module="12" data-type="Norm">
+        <td><strong>TC077</strong></td>
+        <td>12. Admin Quản lý Sản phẩm &amp; Kho</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Admin nhập kho cập nhật tồn kho (/admin/inventory/update-stock)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Cập nhật tồn kho thành công (stock=30)</td>
+        <td>98ms</td>
+        <td><a href="screenshots/12_12_admin_products/TC077_PASS.png" target="_blank" class="shot-link"><img src="screenshots/12_12_admin_products/TC077_PASS.png" loading="lazy" alt="TC077"/></a></td>
+      </tr><tr data-status="PASS" data-module="12" data-type="Bound">
+        <td><strong>TC078</strong></td>
+        <td>12. Admin Quản lý Sản phẩm &amp; Kho</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên sửa giá sản phẩm nhỏ/âm bị kiểm tra</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Ô giá bán có ràng buộc min=&quot;0&quot;</td>
+        <td>68ms</td>
+        <td><a href="screenshots/12_12_admin_products/TC078_PASS.png" target="_blank" class="shot-link"><img src="screenshots/12_12_admin_products/TC078_PASS.png" loading="lazy" alt="TC078"/></a></td>
+      </tr><tr data-status="PASS" data-module="12" data-type="Abnorm">
+        <td><strong>TC079</strong></td>
+        <td>12. Admin Quản lý Sản phẩm &amp; Kho</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Xóa sản phẩm đã có trong đơn hàng (bảo vệ khóa ngoại)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Bảo vệ bản ghi thành công (status=ACTIVE, HTTP 200)</td>
+        <td>31ms</td>
+        <td><a href="screenshots/12_12_admin_products/TC079_PASS.png" target="_blank" class="shot-link"><img src="screenshots/12_12_admin_products/TC079_PASS.png" loading="lazy" alt="TC079"/></a></td>
+      </tr><tr data-status="FAIL" data-module="12" data-type="Bound">
+        <td><strong>TC080</strong></td>
+        <td>12. Admin Quản lý Sản phẩm &amp; Kho</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên ẩn/soft delete sản phẩm mới chuyển INACTIVE</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Kỳ vọng INACTIVE/xóa, thực tế ACTIVE</td>
+        <td>35ms</td>
+        <td><a href="screenshots/12_12_admin_products/TC080_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/12_12_admin_products/TC080_FAIL.png" loading="lazy" alt="TC080"/></a></td>
+      </tr><tr data-status="PASS" data-module="13" data-type="Norm">
+        <td><strong>TC081</strong></td>
+        <td>13. Đánh giá &amp; Nhận xét (Reviews)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Khách gửi đánh giá 5 sao ở trạng thái PENDING</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Tạo review id=4, rating=5, status=PENDING</td>
+        <td>1002ms</td>
+        <td><a href="screenshots/13_13_reviews/TC081_PASS.png" target="_blank" class="shot-link"><img src="screenshots/13_13_reviews/TC081_PASS.png" loading="lazy" alt="TC081"/></a></td>
+      </tr><tr data-status="PASS" data-module="13" data-type="Abnorm">
+        <td><strong>TC082</strong></td>
+        <td>13. Đánh giá &amp; Nhận xét (Reviews)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Chặn gửi đánh giá trùng lần 2 bởi cùng 1 user</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã ẩn/khóa form khi user đã đánh giá sản phẩm này</td>
+        <td>87ms</td>
+        <td><a href="screenshots/13_13_reviews/TC082_PASS.png" target="_blank" class="shot-link"><img src="screenshots/13_13_reviews/TC082_PASS.png" loading="lazy" alt="TC082"/></a></td>
+      </tr><tr data-status="PASS" data-module="13" data-type="Bound">
+        <td><strong>TC083</strong></td>
+        <td>13. Đánh giá &amp; Nhận xét (Reviews)</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên điểm đánh giá tối thiểu 1 sao / tối đa 5 sao</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hệ thống ràng buộc thang điểm 1–5 sao (selectStar)</td>
+        <td>1ms</td>
+        <td><a href="screenshots/13_13_reviews/TC083_PASS.png" target="_blank" class="shot-link"><img src="screenshots/13_13_reviews/TC083_PASS.png" loading="lazy" alt="TC083"/></a></td>
+      </tr><tr data-status="PASS" data-module="13" data-type="Norm">
+        <td><strong>TC084</strong></td>
+        <td>13. Đánh giá &amp; Nhận xét (Reviews)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Admin xem danh sách đánh giá tại /admin/reviews</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị review cần duyệt tại /admin/reviews</td>
+        <td>74ms</td>
+        <td><a href="screenshots/13_13_reviews/TC084_PASS.png" target="_blank" class="shot-link"><img src="screenshots/13_13_reviews/TC084_PASS.png" loading="lazy" alt="TC084"/></a></td>
+      </tr><tr data-status="PASS" data-module="13" data-type="Norm">
+        <td><strong>TC085</strong></td>
+        <td>13. Đánh giá &amp; Nhận xét (Reviews)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Admin duyệt đánh giá sang APPROVED</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã duyệt đánh giá sang APPROVED</td>
+        <td>60ms</td>
+        <td><a href="screenshots/13_13_reviews/TC085_PASS.png" target="_blank" class="shot-link"><img src="screenshots/13_13_reviews/TC085_PASS.png" loading="lazy" alt="TC085"/></a></td>
+      </tr><tr data-status="PASS" data-module="13" data-type="Norm">
+        <td><strong>TC086</strong></td>
+        <td>13. Đánh giá &amp; Nhận xét (Reviews)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Hiển thị điểm trung bình sao trên trang sản phẩm sau duyệt</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị review và điểm trung bình 5.0 sao</td>
+        <td>90ms</td>
+        <td><a href="screenshots/13_13_reviews/TC086_PASS.png" target="_blank" class="shot-link"><img src="screenshots/13_13_reviews/TC086_PASS.png" loading="lazy" alt="TC086"/></a></td>
+      </tr><tr data-status="PASS" data-module="14" data-type="Norm">
+        <td><strong>TC087</strong></td>
+        <td>14. Chatbot AI Tư vấn &amp; Mua nhanh</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Mở widget Chatbot AI trên trang chủ</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Mở cửa sổ Chatbot AI thành công</td>
+        <td>440ms</td>
+        <td><a href="screenshots/14_14_chatbot/TC087_PASS.png" target="_blank" class="shot-link"><img src="screenshots/14_14_chatbot/TC087_PASS.png" loading="lazy" alt="TC087"/></a></td>
+      </tr><tr data-status="PASS" data-module="14" data-type="Norm">
+        <td><strong>TC088</strong></td>
+        <td>14. Chatbot AI Tư vấn &amp; Mua nhanh</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Gửi câu hỏi tư vấn mùi hương qua /api/chat/message</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Bot trả lời (30 ký tự)</td>
+        <td>50ms</td>
+        <td><a href="screenshots/14_14_chatbot/TC088_PASS.png" target="_blank" class="shot-link"><img src="screenshots/14_14_chatbot/TC088_PASS.png" loading="lazy" alt="TC088"/></a></td>
+      </tr><tr data-status="FAIL" data-module="14" data-type="Abnorm">
+        <td><strong>TC089</strong></td>
+        <td>14. Chatbot AI Tư vấn &amp; Mua nhanh</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>Chưa đăng nhập gửi yêu cầu mua qua chatbot bị chặn 401</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Kỳ vọng 401 khi chưa login, thực tế 200</td>
+        <td>527ms</td>
+        <td><a href="screenshots/14_14_chatbot/TC089_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/14_14_chatbot/TC089_FAIL.png" loading="lazy" alt="TC089"/></a></td>
+      </tr><tr data-status="PASS" data-module="14" data-type="Norm">
+        <td><strong>TC090</strong></td>
+        <td>14. Chatbot AI Tư vấn &amp; Mua nhanh</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Đã đăng nhập gửi yêu cầu mua tạo cả request và đơn hàng</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Tạo request #2 &amp; đơn ORD-7589648D</td>
+        <td>105ms</td>
+        <td><a href="screenshots/14_14_chatbot/TC090_PASS.png" target="_blank" class="shot-link"><img src="screenshots/14_14_chatbot/TC090_PASS.png" loading="lazy" alt="TC090"/></a></td>
+      </tr><tr data-status="FAIL" data-module="14" data-type="Bound">
+        <td><strong>TC091</strong></td>
+        <td>14. Chatbot AI Tư vấn &amp; Mua nhanh</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Biên kiểm tra số lượng &gt; 20 bị chặn 400</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Kỳ vọng 400 khi quantity=25, thực tế 200</td>
+        <td>15ms</td>
+        <td><a href="screenshots/14_14_chatbot/TC091_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/14_14_chatbot/TC091_FAIL.png" loading="lazy" alt="TC091"/></a></td>
+      </tr><tr data-status="FAIL" data-module="14" data-type="Bound">
+        <td><strong>TC092</strong></td>
+        <td>14. Chatbot AI Tư vấn &amp; Mua nhanh</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Kiểm tra KHÔNG tự trừ kho (so với mô tả bảng cũ)</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">KHÁC MÔ TẢ BẢNG CŨ: Hệ thống ĐÃ tự trừ kho (22 → 21) theo yêu cầu trước đó &quot;tự động cập nhật đơn hàng lên đơn hàng của tài khoản&quot;.</td>
+        <td>4ms</td>
+        <td><a href="screenshots/14_14_chatbot/TC092_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/14_14_chatbot/TC092_FAIL.png" loading="lazy" alt="TC092"/></a></td>
+      </tr><tr data-status="PASS" data-module="15" data-type="Norm">
+        <td><strong>TC093</strong></td>
+        <td>15. Cá nhân hóa &amp; Theo dõi Hành vi</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Xem chi tiết sản phẩm tự ghi sự kiện PRODUCT_VIEW</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã ghi nhận 31 sự kiện hành vi cho user</td>
+        <td>628ms</td>
+        <td><a href="screenshots/15_15_personalization/TC093_PASS.png" target="_blank" class="shot-link"><img src="screenshots/15_15_personalization/TC093_PASS.png" loading="lazy" alt="TC093"/></a></td>
+      </tr><tr data-status="PASS" data-module="15" data-type="Norm">
+        <td><strong>TC094</strong></td>
+        <td>15. Cá nhân hóa &amp; Theo dõi Hành vi</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Trang gợi ý cá nhân hóa /account/recommendations hoạt động</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Trang gợi ý cá nhân hóa hiển thị OK (HTTP 200)</td>
+        <td>97ms</td>
+        <td><a href="screenshots/15_15_personalization/TC094_PASS.png" target="_blank" class="shot-link"><img src="screenshots/15_15_personalization/TC094_PASS.png" loading="lazy" alt="TC094"/></a></td>
+      </tr><tr data-status="PASS" data-module="15" data-type="Norm">
+        <td><strong>TC095</strong></td>
+        <td>15. Cá nhân hóa &amp; Theo dõi Hành vi</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Tắt tính năng cá nhân hóa (personalization_enabled=0)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã tắt cá nhân hóa (DB = 0)</td>
+        <td>90ms</td>
+        <td><a href="screenshots/15_15_personalization/TC095_PASS.png" target="_blank" class="shot-link"><img src="screenshots/15_15_personalization/TC095_PASS.png" loading="lazy" alt="TC095"/></a></td>
+      </tr><tr data-status="PASS" data-module="15" data-type="Norm">
+        <td><strong>TC096</strong></td>
+        <td>15. Cá nhân hóa &amp; Theo dõi Hành vi</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Bật lại tính năng cá nhân hóa (personalization_enabled=1)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã bật lại cá nhân hóa (DB = 1)</td>
+        <td>77ms</td>
+        <td><a href="screenshots/15_15_personalization/TC096_PASS.png" target="_blank" class="shot-link"><img src="screenshots/15_15_personalization/TC096_PASS.png" loading="lazy" alt="TC096"/></a></td>
+      </tr><tr data-status="PASS" data-module="16" data-type="Bound">
+        <td><strong>TC097</strong></td>
+        <td>16. Bảo mật &amp; Phi chức năng</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Chống SQL Injection ở ô tìm kiếm sản phẩm</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Chặn SQL Injection an toàn (JPA Parameterized Query)</td>
+        <td>62ms</td>
+        <td><a href="screenshots/16_16_security/TC097_PASS.png" target="_blank" class="shot-link"><img src="screenshots/16_16_security/TC097_PASS.png" loading="lazy" alt="TC097"/></a></td>
+      </tr><tr data-status="PASS" data-module="16" data-type="Bound">
+        <td><strong>TC098</strong></td>
+        <td>16. Bảo mật &amp; Phi chức năng</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Chống Reflected XSS trên tham số tìm kiếm</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Thymeleaf escape HTML an toàn, không chạy script</td>
+        <td>38ms</td>
+        <td><a href="screenshots/16_16_security/TC098_PASS.png" target="_blank" class="shot-link"><img src="screenshots/16_16_security/TC098_PASS.png" loading="lazy" alt="TC098"/></a></td>
+      </tr><tr data-status="PASS" data-module="16" data-type="Bound">
+        <td><strong>TC099</strong></td>
+        <td>16. Bảo mật &amp; Phi chức năng</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Kiểm tra sự tồn tại CSRF token ở form đăng nhập</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">CSRF được bảo vệ (input=1, cookie=true)</td>
+        <td>383ms</td>
+        <td><a href="screenshots/16_16_security/TC099_PASS.png" target="_blank" class="shot-link"><img src="screenshots/16_16_security/TC099_PASS.png" loading="lazy" alt="TC099"/></a></td>
+      </tr><tr data-status="PASS" data-module="16" data-type="Bound">
+        <td><strong>TC100</strong></td>
+        <td>16. Bảo mật &amp; Phi chức năng</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Kiểm tra Security Headers / chặn session giả mạo</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã từ chối JSESSIONID giả mạo, chuyển về /login</td>
+        <td>375ms</td>
+        <td><a href="screenshots/16_16_security/TC100_PASS.png" target="_blank" class="shot-link"><img src="screenshots/16_16_security/TC100_PASS.png" loading="lazy" alt="TC100"/></a></td>
+      </tr><tr data-status="PASS" data-module="16" data-type="Bound">
+        <td><strong>TC101</strong></td>
+        <td>16. Bảo mật &amp; Phi chức năng</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Kiểm tra tải đồng thời (5 request song song)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">5/5 request song song trả HTTP 200 trong 79ms</td>
+        <td>79ms</td>
+        <td><a href="screenshots/16_16_security/TC101_PASS.png" target="_blank" class="shot-link"><img src="screenshots/16_16_security/TC101_PASS.png" loading="lazy" alt="TC101"/></a></td>
+      </tr><tr data-status="PASS" data-module="16" data-type="Bound">
+        <td><strong>TC102</strong></td>
+        <td>16. Bảo mật &amp; Phi chức năng</td>
+        <td><span class="pill pill-bound">Bound</span></td>
+        <td>Kiểm tra thời gian phản hồi trang chủ (&lt; 3000ms)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Trang chủ phản hồi nhanh (90ms)</td>
+        <td>90ms</td>
+        <td><a href="screenshots/16_16_security/TC102_PASS.png" target="_blank" class="shot-link"><img src="screenshots/16_16_security/TC102_PASS.png" loading="lazy" alt="TC102"/></a></td>
+      </tr><tr data-status="PASS" data-module="17" data-type="Norm">
+        <td><strong>TC103</strong></td>
+        <td>17. Giao diện &amp; Mobile Responsive</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Giao diện trang chủ trên màn hình di động 375x812</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị trang chủ mobile 375px OK (sticky header)</td>
+        <td>121ms</td>
+        <td><a href="screenshots/17_17_responsive/TC103_PASS.png" target="_blank" class="shot-link"><img src="screenshots/17_17_responsive/TC103_PASS.png" loading="lazy" alt="TC103"/></a></td>
+      </tr><tr data-status="PASS" data-module="17" data-type="Norm">
+        <td><strong>TC104</strong></td>
+        <td>17. Giao diện &amp; Mobile Responsive</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Giao diện danh sách sản phẩm trên mobile 375x812</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị 12 sản phẩm trên mobile 375px</td>
+        <td>91ms</td>
+        <td><a href="screenshots/17_17_responsive/TC104_PASS.png" target="_blank" class="shot-link"><img src="screenshots/17_17_responsive/TC104_PASS.png" loading="lazy" alt="TC104"/></a></td>
+      </tr><tr data-status="PASS" data-module="18" data-type="Norm">
+        <td><strong>TC105</strong></td>
+        <td>18. Kiểm thử API Backend (REST)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>POST /api/behavior/track hợp lệ trả HTTP 200</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Trả HTTP 200 thành công</td>
+        <td>17ms</td>
+        <td><a href="screenshots/18_18_rest_api/TC105_PASS.png" target="_blank" class="shot-link"><img src="screenshots/18_18_rest_api/TC105_PASS.png" loading="lazy" alt="TC105"/></a></td>
+      </tr><tr data-status="FAIL" data-module="18" data-type="Abnorm">
+        <td><strong>TC106</strong></td>
+        <td>18. Kiểm thử API Backend (REST)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>POST /api/chat/order-request thiếu dữ liệu trả HTTP 400</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Kỳ vọng 400, thực tế 200</td>
+        <td>23ms</td>
+        <td><a href="screenshots/18_18_rest_api/TC106_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/18_18_rest_api/TC106_FAIL.png" loading="lazy" alt="TC106"/></a></td>
+      </tr><tr data-status="FAIL" data-module="18" data-type="Abnorm">
+        <td><strong>TC107</strong></td>
+        <td>18. Kiểm thử API Backend (REST)</td>
+        <td><span class="pill pill-abnorm">Abnorm</span></td>
+        <td>POST /api/chat/order-request productId không tồn tại trả HTTP 404</td>
+        <td><span class="pill pill-fail">FAIL</span></td>
+        <td class="detail-cell">Kỳ vọng 404, thực tế 200</td>
+        <td>17ms</td>
+        <td><a href="screenshots/18_18_rest_api/TC107_FAIL.png" target="_blank" class="shot-link"><img src="screenshots/18_18_rest_api/TC107_FAIL.png" loading="lazy" alt="TC107"/></a></td>
+      </tr><tr data-status="PASS" data-module="18" data-type="Norm">
+        <td><strong>TC108</strong></td>
+        <td>18. Kiểm thử API Backend (REST)</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>GET /api/chat/sessions khi đã đăng nhập trả HTTP 200</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Trả HTTP 200 kèm danh sách phiên chat</td>
+        <td>9ms</td>
+        <td><a href="screenshots/18_18_rest_api/TC108_PASS.png" target="_blank" class="shot-link"><img src="screenshots/18_18_rest_api/TC108_PASS.png" loading="lazy" alt="TC108"/></a></td>
+      </tr><tr data-status="PASS" data-module="19" data-type="Norm">
+        <td><strong>TC109</strong></td>
+        <td>19. Admin Báo cáo &amp; Thống kê</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Hiển thị Dashboard KPI &amp; biểu đồ doanh thu</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hiển thị 6 KPI cards &amp; biểu đồ #revenueChart</td>
+        <td>185ms</td>
+        <td><a href="screenshots/19_19_admin_dashboard/TC109_PASS.png" target="_blank" class="shot-link"><img src="screenshots/19_19_admin_dashboard/TC109_PASS.png" loading="lazy" alt="TC109"/></a></td>
+      </tr><tr data-status="PASS" data-module="19" data-type="Norm">
+        <td><strong>TC110</strong></td>
+        <td>19. Admin Báo cáo &amp; Thống kê</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Trang phân tích hành vi khách hàng lọc 30 ngày</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Trang /admin/analytics lọc 30 ngày hoạt động OK</td>
+        <td>51ms</td>
+        <td><a href="screenshots/19_19_admin_dashboard/TC110_PASS.png" target="_blank" class="shot-link"><img src="screenshots/19_19_admin_dashboard/TC110_PASS.png" loading="lazy" alt="TC110"/></a></td>
+      </tr><tr data-status="PASS" data-module="19" data-type="Norm">
+        <td><strong>TC111</strong></td>
+        <td>19. Admin Báo cáo &amp; Thống kê</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Admin khóa rồi mở khóa tài khoản khách hàng</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Đã khóa (LOCKED) và mở khóa (ACTIVE) thành công</td>
+        <td>84ms</td>
+        <td><a href="screenshots/19_19_admin_dashboard/TC111_PASS.png" target="_blank" class="shot-link"><img src="screenshots/19_19_admin_dashboard/TC111_PASS.png" loading="lazy" alt="TC111"/></a></td>
+      </tr><tr data-status="PASS" data-module="20" data-type="Norm">
+        <td><strong>TC112</strong></td>
+        <td>20. Bộ lọc kết hợp &amp; Phiên làm việc</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Lọc kết hợp đồng thời 4 tiêu chí (targetGroup, minPrice, maxPrice, sort)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Lọc kết hợp 4 tiêu chí thành công (HTTP 200)</td>
+        <td>68ms</td>
+        <td><a href="screenshots/20_20_combined/TC112_PASS.png" target="_blank" class="shot-link"><img src="screenshots/20_20_combined/TC112_PASS.png" loading="lazy" alt="TC112"/></a></td>
+      </tr><tr data-status="PASS" data-module="20" data-type="Norm">
+        <td><strong>TC113</strong></td>
+        <td>20. Bộ lọc kết hợp &amp; Phiên làm việc</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Giữ nguyên menu admin đồng bộ trên trang /admin/chatbot-orders</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Trang /admin/chatbot-orders hiển thị đầy đủ sidebar &amp; dữ liệu</td>
+        <td>69ms</td>
+        <td><a href="screenshots/20_20_combined/TC113_PASS.png" target="_blank" class="shot-link"><img src="screenshots/20_20_combined/TC113_PASS.png" loading="lazy" alt="TC113"/></a></td>
+      </tr><tr data-status="PASS" data-module="20" data-type="Norm">
+        <td><strong>TC114</strong></td>
+        <td>20. Bộ lọc kết hợp &amp; Phiên làm việc</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Đồng bộ phiên đăng nhập trên 2 tab trình duyệt</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Hai tab đồng bộ phiên đăng nhập bình thường</td>
+        <td>186ms</td>
+        <td><a href="screenshots/20_20_combined/TC114_PASS.png" target="_blank" class="shot-link"><img src="screenshots/20_20_combined/TC114_PASS.png" loading="lazy" alt="TC114"/></a></td>
+      </tr><tr data-status="PASS" data-module="20" data-type="Norm">
+        <td><strong>TC115</strong></td>
+        <td>20. Bộ lọc kết hợp &amp; Phiên làm việc</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Kiểm tra Transaction Rollback khi lỗi đặt hàng (không mất tồn kho)</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Tồn kho giữ nguyên (21), HTTP 200</td>
+        <td>735ms</td>
+        <td><a href="screenshots/20_20_combined/TC115_PASS.png" target="_blank" class="shot-link"><img src="screenshots/20_20_combined/TC115_PASS.png" loading="lazy" alt="TC115"/></a></td>
+      </tr><tr data-status="PASS" data-module="20" data-type="Norm">
+        <td><strong>TC116</strong></td>
+        <td>20. Bộ lọc kết hợp &amp; Phiên làm việc</td>
+        <td><span class="pill pill-norm">Norm</span></td>
+        <td>Trang chủ và giỏ hàng sau đăng nhập không lỗi console nghiêm trọng</td>
+        <td><span class="pill pill-pass">PASS</span></td>
+        <td class="detail-cell">Không có lỗi JavaScript runtime</td>
+        <td>136ms</td>
+        <td><a href="screenshots/20_20_combined/TC116_PASS.png" target="_blank" class="shot-link"><img src="screenshots/20_20_combined/TC116_PASS.png" loading="lazy" alt="TC116"/></a></td>
+      </tr></tbody>
+    </table>
+  </div>
+</div>
+<script>
+const rows = [...document.querySelectorAll('#tbl tbody tr')];
+function applyFilters() {
+  const s = document.getElementById('fStatus').value;
+  const t = document.getElementById('fType').value;
+  const m = document.getElementById('fModule').value;
+  const q = document.getElementById('fSearch').value.toLowerCase().trim();
+  rows.forEach(tr => {
+    const ok = (!s || tr.dataset.status === s)
+      && (!t || tr.dataset.type === t)
+      && (!m || tr.dataset.module === m)
+      && (!q || tr.textContent.toLowerCase().includes(q));
+    tr.style.display = ok ? '' : 'none';
+  });
+}
+['fStatus','fType','fModule'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+document.getElementById('fSearch').addEventListener('input', applyFilters);
+</script>
+</body>
+</html>

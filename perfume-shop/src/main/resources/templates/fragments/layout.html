@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' | Perfume House'">Perfume House</title>
+    <meta name="description" content="Nước hoa cao cấp - Perfume House"/>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <!-- Main CSS -->
+    <meta name="color-scheme" content="light only"/>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=${#dates.createNow().time})}"/>
+</head>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- HEADER FRAGMENT                                                -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<header th:fragment="header" class="site-header">
+    <div class="header-inner">
+        <!-- Logo -->
+        <a href="/" class="site-logo"><span>Perfume</span> House</a>
+
+        <!-- Search -->
+        <form class="nav-search" th:action="@{/products}" method="get">
+            <input type="text" name="q" placeholder="Tìm kiếm nước hoa..."
+                   th:value="${param.q}"/>
+            <button type="submit"><i class="fa fa-search"></i></button>
+        </form>
+
+        <!-- Nav links + icons -->
+        <ul class="nav-links">
+            <li><a th:href="@{/products}">Sản phẩm</a></li>
+            <li><a th:href="@{/products(sort='newest')}">Mới nhất</a></li>
+
+            <!-- Cart -->
+            <li>
+                <a th:href="@{/cart}" class="nav-icon-btn" title="Giỏ hàng">
+                    <i class="fa fa-shopping-bag"></i>
+                    <span class="cart-badge" th:if="${cartCount != null and cartCount > 0}"
+                          th:text="${cartCount}">0</span>
+                </a>
+            </li>
+
+            <!-- Wishlist -->
+            <li sec:authorize="isAuthenticated()">
+                <a th:href="@{/account/wishlist}" class="nav-icon-btn" title="Yêu thích">
+                    <i class="fa fa-heart"></i>
+                </a>
+            </li>
+
+            <!-- So sánh -->
+            <li>
+                <a href="/compare" class="nav-icon-btn" title="So sánh sản phẩm">
+                    <i class="fa fa-balance-scale"></i>
+                </a>
+            </li>
+
+            <!-- User menu (logged in) -->
+            <li sec:authorize="isAuthenticated()" class="nav-dropdown">
+                <button class="nav-icon-btn" style="display:flex;align-items:center;gap:.4rem;font-size:.875rem;">
+                    <i class="fa fa-user-circle" style="font-size:1.2rem;"></i>
+                    <span sec:authentication="name" style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+                </button>
+                <div class="nav-dropdown-menu">
+                    <a th:href="@{/account}"><i class="fa fa-user me-1"></i> Tài khoản</a>
+                    <a th:href="@{/account/orders}"><i class="fa fa-box me-1"></i> Đơn hàng</a>
+                    <a th:href="@{/account/wishlist}"><i class="fa fa-heart me-1"></i> Yêu thích</a>
+                    <a th:href="@{/account/recommendations}"><i class="fa fa-star me-1"></i> Gợi ý cho bạn</a>
+                    <div class="divider"></div>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}"><i class="fa fa-cog me-1"></i> Quản trị</a>
+                    <a th:href="@{/logout}"><i class="fa fa-sign-out-alt me-1"></i> Đăng xuất</a>
+                </div>
+            </li>
+
+            <!-- Login button (guest) -->
+            <li sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}" class="btn-header-login">Đăng nhập</a>
+            </li>
+        </ul>
+    </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- FOOTER FRAGMENT                                                -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="footer-grid">
+        <div>
+            <div class="footer-brand-name">Perfume House</div>
+            <p class="footer-brand-desc">Chúng tôi mang đến những chai nước hoa tinh tế nhất từ các thương hiệu hàng đầu thế giới — vì mỗi mùi hương là một câu chuyện.</p>
+            <div class="footer-social">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-tiktok"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+        <div>
+            <div class="footer-col-title">Sản phẩm</div>
+            <ul class="footer-links">
+                <li><a th:href="@{/products(targetGroup='MEN')}">Nước hoa nam</a></li>
+                <li><a th:href="@{/products(targetGroup='WOMEN')}">Nước hoa nữ</a></li>
+                <li><a th:href="@{/products(targetGroup='UNISEX')}">Nước hoa unisex</a></li>
+                <li><a th:href="@{/products(sort='newest')}">Mới về</a></li>
+                <li><a th:href="@{/products(featured='true')}">Sản phẩm nổi bật</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-col-title">Hỗ trợ</div>
+            <ul class="footer-links">
+                <li><a href="#">Chính sách đổi trả</a></li>
+                <li><a href="#">Chính sách bảo mật</a></li>
+                <li><a href="#">Hướng dẫn mua hàng</a></li>
+                <li><a href="#">Vận chuyển</a></li>
+                <li><a href="#">Liên hệ</a></li>
+            </ul>
+        </div>
+        <div>
+            <div class="footer-col-title">Liên hệ</div>
+            <ul class="footer-links">
+                <li><i class="fa fa-map-marker-alt me-1 text-gold"></i> 123 Đường Hoa Hồng, Q.1, TP.HCM</li>
+                <li><i class="fa fa-phone me-1 text-gold"></i> 1800 1234</li>
+                <li><i class="fa fa-envelope me-1 text-gold"></i> hello@perfumehouse.vn</li>
+                <li><i class="fa fa-clock me-1 text-gold"></i> 8:00 - 22:00 (T2-CN)</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2025 Perfume House. All rights reserved.</span>
+        <span>Thiết kế bởi <span class="text-gold">Perfume House Team</span></span>
+    </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- CHATBOT FRAGMENT                                               -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div th:fragment="chatbot" class="chatbot-widget" id="chatbotWidget"
+     th:attr="data-authenticated=${#authorization.expression('isAuthenticated()')}">
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <div class="chatbot-avatar">🌸</div>
+            <div class="chatbot-header-info">
+                <h4>Trợ lý Perfume</h4>
+                <span>● Đang hoạt động</span>
+            </div>
+            <button class="chatbot-close" onclick="toggleChatbot()">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="chat-msg chat-msg-bot">
+                Xin chào! 🌸 Tôi là trợ lý tư vấn nước hoa. Tôi có thể giúp bạn chọn nước hoa theo độ tuổi, ngân sách, dịp sử dụng hay nhóm hương yêu thích. Bạn muốn tìm hiểu gì?
+            </div>
+        </div>
+        <div class="chatbot-products" id="chatProducts"></div>
+        <form class="chatbot-order-form" id="chatOrderForm" hidden>
+            <div class="chatbot-order-title">Gửi yêu cầu mua hàng</div>
+            <input type="hidden" id="chatOrderProductId"/>
+            <input type="text" id="chatOrderName" placeholder="Họ và tên" maxlength="120" required/>
+            <input type="tel" id="chatOrderPhone" placeholder="Số điện thoại" maxlength="25" required/>
+            <textarea id="chatOrderAddress" placeholder="Địa chỉ nhận hàng" maxlength="600" required></textarea>
+            <input type="number" id="chatOrderQuantity" min="1" max="20" value="1" required/>
+            <textarea id="chatOrderNote" placeholder="Ghi chú (không bắt buộc)" maxlength="1000"></textarea>
+            <div class="chatbot-order-actions">
+                <button type="button" class="chatbot-order-cancel" onclick="hideChatOrderForm()">Hủy</button>
+                <button type="submit" class="chatbot-send">Gửi cho cửa hàng</button>
+            </div>
+            <small>Đơn hàng sẽ được tự động thêm vào mục <strong>Đơn hàng</strong> trong tài khoản của bạn và chờ cửa hàng xác nhận (thanh toán COD).</small>
+        </form>
+        <div class="chatbot-input-area">
+            <input type="text" id="chatInput" placeholder="Hỏi về nước hoa..." maxlength="1000"
+                   onkeydown="if(event.key==='Enter') sendChatMessage()"/>
+            <button class="chatbot-send" onclick="sendChatMessage()" aria-label="Gửi tin nhắn">
+                <i class="fa fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+    <button class="chatbot-toggle" onclick="toggleChatbot()" title="Tư vấn nước hoa AI">
+        <span id="chatbotIcon">🌸</span>
+    </button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- ALERTS FRAGMENT                                                -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div th:fragment="alerts">
+    <div th:if="${successMsg}" class="alert alert-success">
+        <i class="fa fa-check-circle"></i>
+        <span th:text="${successMsg}"></span>
+    </div>
+    <div th:if="${errorMsg}" class="alert alert-danger">
+        <i class="fa fa-exclamation-circle"></i>
+        <span th:text="${errorMsg}"></span>
+    </div>
+    <div th:if="${warningMsg}" class="alert alert-warning">
+        <i class="fa fa-exclamation-triangle"></i>
+        <span th:text="${warningMsg}"></span>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- PRODUCT CARD FRAGMENT                                          -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div th:fragment="productCard(product)" class="product-card" th:if="${product != null}">
+    <div class="product-card-img">
+        <a th:href="@{/products/{slug}(slug=${product.slug ?: 'unknown'})}">
+            <img th:src="${product.primaryImageUrl}"
+                 th:alt="${product.name}"
+                 onerror="this.src='/images/placeholder-perfume.jpg'"/>
+        </a>
+        <div th:if="${product.featured}" class="product-card-badge">Nổi bật</div>
+        <div th:if="${product.salePrice != null and product.salePrice > 0}" class="product-card-badge badge-sale">Sale</div>
+        <div class="product-card-actions">
+            <button class="product-card-action-btn wishlist-btn"
+                    th:data-product-id="${product.id}"
+                    title="Thêm vào yêu thích"
+                    onclick="toggleWishlistBtn(this)">
+                <i class="fa fa-heart"></i>
+            </button>
+            <a th:href="@{/products/{slug}(slug=${product.slug ?: 'unknown'})}" class="product-card-action-btn" title="Xem nhanh">
+                <i class="fa fa-eye"></i>
+            </a>
+        </div>
+    </div>
+    <div class="product-card-body">
+        <div class="product-card-brand" th:text="${product.brand?.name}">Brand</div>
+        <a th:href="@{/products/{slug}(slug=${product.slug ?: 'unknown'})}" class="product-card-name" th:text="${product.name}">Product Name</a>
+        <div class="product-card-notes" th:if="${product.scentFamily}" th:text="${product.scentFamily}"></div>
+    </div>
+    <div class="product-card-footer">
+        <div class="product-price">
+            <div class="price-current" th:text="${#numbers.formatDecimal(product.effectivePrice, 0, 'COMMA', 0, 'POINT') + ' VND'}">0 VND</div>
+            <div th:if="${product.salePrice != null and product.salePrice > 0}"
+                 class="price-original"
+                 th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT') + ' VND'}"></div>
+        </div>
+        <form th:if="${product.stockQuantity > 0}" th:action="@{/cart/add}" method="post" style="margin:0;">
+            <input type="hidden" name="productId" th:value="${product.id}"/>
+            <input type="hidden" name="quantity" value="1"/>
+            <button type="submit" class="btn-add-cart" title="Thêm vào giỏ hàng">
+                <i class="fa fa-plus"></i>
+            </button>
+        </form>
+        <span th:unless="${product.stockQuantity > 0}" style="font-size:.75rem;color:var(--danger);">Hết hàng</span>
+    </div>
+</div>
+
+<!-- Pagination fragment -->
+<nav th:fragment="pagination(page, baseUrl)" class="pagination" th:if="${page.totalPages > 1}">
+    <div class="page-item" th:classappend="${page.first} ? 'disabled'">
+        <a class="page-link" th:href="${baseUrl + '&page=' + (page.number - 1)}">‹</a>
+    </div>
+    <div th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}" class="page-item"
+         th:classappend="${i == page.number} ? 'active'">
+        <a class="page-link" th:href="${baseUrl + '&page=' + i}" th:text="${i + 1}">1</a>
+    </div>
+    <div class="page-item" th:classappend="${page.last} ? 'disabled'">
+        <a class="page-link" th:href="${baseUrl + '&page=' + (page.number + 1)}">›</a>
+    </div>
+</nav>
+
+<!-- Admin sidebar fragment (dùng chung cho mọi trang admin) -->
+<aside th:fragment="adminSidebar(active)" class="admin-sidebar">
+    <a href="/admin" class="admin-logo">Perfume House <span>Admin</span></a>
+    <nav class="admin-nav">
+        <a href="/admin" class="admin-nav-link" th:classappend="${active == '/admin'} ? 'active'"><i class="fa fa-chart-line"></i> Dashboard</a>
+        <a href="/admin/analytics" class="admin-nav-link" th:classappend="${active == '/admin/analytics'} ? 'active'"><i class="fa fa-chart-pie"></i> Phân tích hành vi</a>
+        <a href="/admin/products" class="admin-nav-link" th:classappend="${active == '/admin/products'} ? 'active'"><i class="fa fa-box"></i> Sản phẩm</a>
+        <a href="/admin/inventory" class="admin-nav-link" th:classappend="${active == '/admin/inventory'} ? 'active'"><i class="fa fa-warehouse"></i> Kho hàng</a>
+        <a href="/admin/orders" class="admin-nav-link" th:classappend="${active == '/admin/orders'} ? 'active'"><i class="fa fa-shopping-cart"></i> Đơn hàng</a>
+        <a href="/admin/chatbot-orders" class="admin-nav-link" th:classappend="${active == '/admin/chatbot-orders'} ? 'active'"><i class="fa fa-robot"></i> Yêu cầu từ chatbot</a>
+        <a href="/admin/users" class="admin-nav-link" th:classappend="${active == '/admin/users'} ? 'active'"><i class="fa fa-users"></i> Người dùng</a>
+        <a href="/admin/brands" class="admin-nav-link" th:classappend="${active == '/admin/brands'} ? 'active'"><i class="fa fa-tag"></i> Thương hiệu</a>
+        <a href="/admin/categories" class="admin-nav-link" th:classappend="${active == '/admin/categories'} ? 'active'"><i class="fa fa-list"></i> Danh mục</a>
+        <a href="/admin/reviews" class="admin-nav-link" th:classappend="${active == '/admin/reviews'} ? 'active'"><i class="fa fa-star"></i> Đánh giá</a>
+        <a href="/admin/coupons" class="admin-nav-link" th:classappend="${active == '/admin/coupons'} ? 'active'"><i class="fa fa-ticket-alt"></i> Mã giảm giá</a>
+        <a href="/" class="admin-nav-link"><i class="fa fa-home"></i> Trang chủ</a>
+        <a href="/logout" class="admin-nav-link"><i class="fa fa-sign-out-alt"></i> Đăng xuất</a>
+    </nav>
+</aside>
+
+<!-- Scripts fragment -->
+<div th:fragment="scripts">
+    <script th:src="@{/js/app.js}"></script>
+</div>
+</html>

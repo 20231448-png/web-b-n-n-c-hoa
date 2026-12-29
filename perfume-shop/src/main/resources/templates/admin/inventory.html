@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý kho hàng')}"></head>
+<body>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/layout :: adminSidebar('/admin/inventory')}"></aside>
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <h1 class="admin-page-title"><i class="fa fa-warehouse" style="color:var(--gold);margin-right:.5rem;"></i>Quản lý kho hàng</h1>
+        </div>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Stats cards -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem;">
+            <div class="admin-stat-card" style="border-left:4px solid var(--gold);">
+                <div class="stat-label">Tổng sản phẩm</div>
+                <div class="stat-value" th:text="${totalProducts}">0</div>
+            </div>
+            <div class="admin-stat-card" style="border-left:4px solid #f59e0b;">
+                <div class="stat-label">Sắp hết hàng (&lt;10)</div>
+                <div class="stat-value" style="color:#d97706;" th:text="${lowStockCount}">0</div>
+            </div>
+            <div class="admin-stat-card" style="border-left:4px solid #ef4444;">
+                <div class="stat-label">Hết hàng</div>
+                <div class="stat-value" style="color:#dc2626;" th:text="${outOfStockCount}">0</div>
+            </div>
+        </div>
+
+        <!-- Low stock section -->
+        <div class="admin-table-card" style="margin-bottom:1.5rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+                <h2 style="font-size:1.1rem;color:#d97706;">
+                    <i class="fa fa-exclamation-triangle"></i> Sản phẩm sắp hết hàng
+                    <span style="font-size:.8rem;font-weight:400;color:var(--gray-600);">(tồn kho &lt; 10)</span>
+                </h2>
+            </div>
+            <div th:if="${lowStockProducts.isEmpty()}"
+                 style="text-align:center;padding:2rem;color:var(--gray-500);">
+                <i class="fa fa-check-circle" style="font-size:2rem;color:#16a34a;display:block;margin-bottom:.5rem;"></i>
+                Không có sản phẩm sắp hết hàng
+            </div>
+            <table th:unless="${lowStockProducts.isEmpty()}" class="table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Thương hiệu</th>
+                        <th>Giá</th>
+                        <th style="text-align:center;">Tồn kho hiện tại</th>
+                        <th>Cập nhật tồn kho</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${lowStockProducts}">
+                        <td>
+                            <div style="display:flex;align-items:center;gap:.75rem;">
+                                <img th:src="${p.primaryImageUrl}"
+                                     th:alt="${p.name}"
+                                     onerror="this.src='/images/placeholder-perfume.jpg'"
+                                     style="width:40px;height:40px;object-fit:cover;border-radius:6px;"/>
+                                <div>
+                                    <a th:href="@{/admin/products/{id}/edit(id=${p.id})}"
+                                       th:text="${p.name}"
+                                       style="color:var(--gold);font-weight:600;font-size:.9rem;"></a>
+                                    <div th:text="${p.volumeMl != null ? p.volumeMl + ' ml' : '-'}" style="font-size:.78rem;color:var(--gray-500);"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${p.brand?.name}"></td>
+                        <td th:text="${#numbers.formatDecimal(p.price,0,'COMMA',0,'POINT') + ' VNĐ'}"></td>
+                        <td style="text-align:center;">
+                            <span th:text="${p.stockQuantity}"
+                                  th:style="${p.stockQuantity <= 3} ? 'color:#dc2626;font-weight:700;font-size:1.1rem;' : 'color:#d97706;font-weight:700;font-size:1.1rem;'">
+                            </span>
+                        </td>
+                        <td>
+                            <form th:action="@{/admin/inventory/update-stock}" method="post"
+                                  style="display:flex;gap:.5rem;align-items:center;">
+                                <input type="hidden" name="productId" th:value="${p.id}"/>
+                                <input type="number" name="quantity" min="0" max="99999"
+                                       th:value="${p.stockQuantity}"
+                                       style="width:90px;padding:.45rem .6rem;"/>
+                                <button type="submit" class="btn btn-sm btn-primary">Cập nhật</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Out of stock section -->
+        <div class="admin-table-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+                <h2 style="font-size:1.1rem;color:#dc2626;">
+                    <i class="fa fa-times-circle"></i> Sản phẩm hết hàng
+                </h2>
+            </div>
+            <div th:if="${outOfStockProducts.isEmpty()}"
+                 style="text-align:center;padding:2rem;color:var(--gray-500);">
+                <i class="fa fa-check-circle" style="font-size:2rem;color:#16a34a;display:block;margin-bottom:.5rem;"></i>
+                Không có sản phẩm hết hàng
+            </div>
+            <table th:unless="${outOfStockProducts.isEmpty()}" class="table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Thương hiệu</th>
+                        <th>Giá</th>
+                        <th>Nhập kho</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${outOfStockProducts}">
+                        <td>
+                            <div style="display:flex;align-items:center;gap:.75rem;">
+                                <img th:src="${p.primaryImageUrl}"
+                                     th:alt="${p.name}"
+                                     onerror="this.src='/images/placeholder-perfume.jpg'"
+                                     style="width:40px;height:40px;object-fit:cover;border-radius:6px;"/>
+                                <div>
+                                    <a th:href="@{/admin/products/{id}/edit(id=${p.id})}"
+                                       th:text="${p.name}"
+                                       style="color:var(--gold);font-weight:600;font-size:.9rem;"></a>
+                                    <span style="display:inline-block;margin-left:.5rem;background:#fee2e2;color:#dc2626;
+                                                 padding:.1rem .4rem;border-radius:4px;font-size:.72rem;">HẾT HÀNG</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${p.brand?.name}"></td>
+                        <td th:text="${#numbers.formatDecimal(p.price,0,'COMMA',0,'POINT') + ' VNĐ'}"></td>
+                        <td>
+                            <form th:action="@{/admin/inventory/update-stock}" method="post"
+                                  style="display:flex;gap:.5rem;align-items:center;">
+                                <input type="hidden" name="productId" th:value="${p.id}"/>
+                                <input type="number" name="quantity" min="1" max="99999"
+                                       placeholder="Nhập SL"
+                                       style="width:120px;padding:.45rem .6rem;"/>
+                                <button type="submit" class="btn btn-sm btn-primary">Nhập kho</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
+

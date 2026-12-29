@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mã Giảm giá')}"></head>
+<body>
+<div class="admin-layout">
+  <aside th:replace="~{fragments/layout :: adminSidebar('/admin/coupons')}"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1 class="admin-page-title"><i class="fa fa-ticket-alt" style="color:var(--gold);margin-right:.5rem;"></i>Quản lý Mã Giảm giá</h1>
+    </div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div style="display:grid;grid-template-columns:420px 1fr;gap:2rem;align-items:start;">
+
+      <!-- Create / Edit Form -->
+      <div class="admin-form-card">
+        <h3><i class="fa fa-plus-circle" style="color:var(--gold);"></i> Tạo / Sửa Mã Giảm giá</h3>
+        <form th:action="@{/admin/coupons/save}" method="post" th:object="${coupon}">
+          <input type="hidden" th:field="*{id}"/>
+
+          <div class="form-group">
+            <label class="form-label">Mã code <span class="required">*</span></label>
+            <input type="text" class="form-control" th:field="*{code}" required
+                   placeholder="VD: SALE20, NEWUSER50..."
+                   style="text-transform:uppercase;font-weight:700;letter-spacing:.05em;font-size:1rem;"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Mô tả</label>
+            <input type="text" class="form-control" th:field="*{description}" placeholder="Giảm 20% cho đơn từ 500k..."/>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+            <div class="form-group">
+              <label class="form-label">Loại giảm giá <span class="required">*</span></label>
+              <select class="form-control" th:field="*{discountType}">
+                <option th:each="t : ${discountTypes}" th:value="${t}" th:text="${t}"></option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Giá trị giảm <span class="required">*</span></label>
+              <input type="number" class="form-control" th:field="*{discountValue}" required step="0.01" min="0" placeholder="0"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Giảm tối đa (VNĐ)</label>
+              <input type="number" class="form-control" th:field="*{maximumDiscount}" step="1000" min="0" placeholder="Không giới hạn"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Đơn tối thiểu (VNĐ)</label>
+              <input type="number" class="form-control" th:field="*{minimumOrderValue}" step="1000" min="0" placeholder="0"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Giới hạn lần dùng</label>
+              <input type="number" class="form-control" th:field="*{usageLimit}" min="1" placeholder="Không giới hạn"/>
+            </div>
+            <div></div>
+            <div class="form-group">
+              <label class="form-label">Ngày bắt đầu</label>
+              <input type="datetime-local" class="form-control" th:field="*{startsAt}"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ngày hết hạn</label>
+              <input type="datetime-local" class="form-control" th:field="*{expiresAt}"/>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:.75rem;margin-top:.5rem;">
+            <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fa fa-save"></i> Lưu mã giảm giá</button>
+            <a href="/admin/coupons" class="btn btn-dark btn-sm" style="display:flex;align-items:center;"><i class="fa fa-times"></i></a>
+          </div>
+        </form>
+      </div>
+
+      <!-- Coupon List -->
+      <div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Danh sách mã giảm giá</h3>
+        <div th:if="${coupons.content.isEmpty()}" class="empty-state">
+          <i class="fa fa-ticket-alt"></i><p>Chưa có mã giảm giá nào</p>
+        </div>
+        <div th:each="c : ${coupons.content}"
+             style="background:white;border:1.5px solid #e5e7eb;border-radius:12px;padding:1rem 1.25rem;margin-bottom:.75rem;transition:border-color .15s;"
+             onmouseenter="this.style.borderColor='var(--gold)'" onmouseleave="this.style.borderColor='#e5e7eb'">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.4rem;">
+                <span style="font-weight:800;font-size:1rem;color:var(--gold);letter-spacing:.05em;" th:text="${c.code}"></span>
+                <span class="badge" th:classappend="${c.status} ? 'badge-success' : 'badge-danger'" th:text="${c.status} ? 'Hoạt động' : 'Tắt'"></span>
+              </div>
+              <div th:if="${c.description}" style="font-size:.82rem;color:#374151;margin-bottom:.35rem;" th:text="${c.description}"></div>
+              <div style="display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem;color:#6b7280;">
+                <span>
+                  <i class="fa fa-percent" style="color:var(--gold);"></i>
+                  <span th:if="${c.discountType.name() == 'PERCENT'}" th:text="'Giảm ' + ${c.discountValue} + '%'"></span>
+                  <span th:unless="${c.discountType.name() == 'PERCENT'}" th:text="'Giảm ' + ${#numbers.formatDecimal(c.discountValue,0,'COMMA',0,'POINT')} + 'đ'"></span>
+                </span>
+                <span th:if="${c.minimumOrderValue != null and c.minimumOrderValue.signum() > 0}">
+                  <i class="fa fa-shopping-cart" style="color:#9ca3af;"></i>
+                  Đơn tối thiểu <span th:text="${#numbers.formatDecimal(c.minimumOrderValue,0,'COMMA',0,'POINT')} + 'đ'"></span>
+                </span>
+                <span>
+                  <i class="fa fa-users" style="color:#9ca3af;"></i>
+                  Đã dùng: <span th:text="${c.usedCount}"></span>/<span th:text="${c.usageLimit != null ? c.usageLimit : '∞'}"></span>
+                </span>
+                <span th:if="${c.expiresAt != null}">
+                  <i class="fa fa-clock" style="color:#9ca3af;"></i>
+                  HH: <span th:text="${#temporals.format(c.expiresAt, 'dd/MM/yyyy')}"></span>
+                </span>
+              </div>
+            </div>
+            <div style="display:flex;gap:.4rem;flex-shrink:0;">
+              <a th:href="@{/admin/coupons/{id}/edit(id=${c.id})}" class="btn btn-sm btn-dark"><i class="fa fa-edit"></i></a>
+              <form th:action="@{/admin/coupons/{id}/delete(id=${c.id})}" method="post" onsubmit="return confirm('Xóa mã này?');">
+                <button type="submit" class="btn-remove"><i class="fa fa-trash"></i></button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/style.css}"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</body>
+</html>
